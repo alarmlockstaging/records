@@ -1,25 +1,72 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>AlarmlockRecords — Keys &amp; Alarms Knowledge Base</title>
+  <title>Alarmlock Records</title>
   <style>
     :root {
-      --bg: #0f172a;
-      --surface: #1e293b;
-      --surface-2: #273549;
-      --border: #334155;
+      --font: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --radius: 0.85rem;
+      --radius-sm: 0.55rem;
+      --accent: #d93829;
+      --accent-hover: #c02e20;
+      --accent-soft: rgba(217, 56, 41, 0.14);
+      --danger: #ef4444;
+      --ok: #22c55e;
+
+      /* Dark theme defaults */
+      --bg: #0b1120;
+      --bg-grad: radial-gradient(circle at top right, rgba(217, 56, 41, 0.12), transparent 42%),
+                 radial-gradient(circle at bottom left, rgba(56, 189, 248, 0.08), transparent 40%);
+      --surface: #131c2e;
+      --surface-2: #1c283f;
+      --surface-inset: rgba(11, 17, 32, 0.65);
+      --border: #26344f;
       --text: #f8fafc;
       --muted: #94a3b8;
-      --accent: #38bdf8;
-      --accent-ink: #082f49;
-      --keys-bg: rgba(250, 204, 21, 0.14);
-      --keys-text: #fde047;
-      --alarms-bg: rgba(56, 189, 248, 0.14);
-      --alarms-text: #7dd3fc;
-      --danger: #f87171;
-      --ok: #4ade80;
+      --shadow: 0 18px 40px -18px rgba(0, 0, 0, 0.65);
+      --logo-bg: #ffffff;
+      --logo-pad: 0.35rem 0.65rem;
+
+      /* Tag colors (dark) */
+      --t-keys-bg: rgba(250, 204, 21, 0.15);
+      --t-keys-fg: #fde047;
+      --t-alarms-bg: rgba(217, 56, 41, 0.18);
+      --t-alarms-fg: #fca5a5;
+      --t-cctvs-bg: rgba(56, 189, 248, 0.16);
+      --t-cctvs-fg: #7dd3fc;
+      --t-gates-bg: rgba(52, 211, 153, 0.16);
+      --t-gates-fg: #6ee7b7;
+      --t-cars-bg: rgba(192, 132, 252, 0.18);
+      --t-cars-fg: #d8b4fe;
+    }
+
+    html[data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-grad: radial-gradient(circle at top right, rgba(217, 56, 41, 0.08), transparent 42%),
+                 radial-gradient(circle at bottom left, rgba(15, 23, 42, 0.04), transparent 40%);
+      --surface: #ffffff;
+      --surface-2: #f8fafc;
+      --surface-inset: #f1f5f9;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #64748b;
+      --shadow: 0 14px 32px -16px rgba(15, 23, 42, 0.16);
+      --logo-bg: transparent;
+      --logo-pad: 0;
+
+      /* Tag colors (light) */
+      --t-keys-bg: #fef9c3;
+      --t-keys-fg: #854d0e;
+      --t-alarms-bg: #fee2e2;
+      --t-alarms-fg: #991b1b;
+      --t-cctvs-bg: #e0f2fe;
+      --t-cctvs-fg: #075985;
+      --t-gates-bg: #d1fae5;
+      --t-gates-fg: #065f46;
+      --t-cars-bg: #f3e8ff;
+      --t-cars-fg: #6b21a8;
     }
 
     * {
@@ -29,51 +76,59 @@
     }
 
     body {
-      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      background: var(--bg);
+      font-family: var(--font);
+      background-color: var(--bg);
+      background-image: var(--bg-grad);
+      background-attachment: fixed;
       color: var(--text);
       line-height: 1.5;
       min-height: 100vh;
+      transition: background-color 0.2s ease, color 0.2s ease;
     }
 
     .container {
-      max-width: 1120px;
+      max-width: 1180px;
       margin: 0 auto;
       padding: 1.25rem;
     }
 
-    header {
-      display: flex;
-      flex-wrap: wrap;
+    /* Logo styling */
+    .logo-wrap {
+      display: inline-flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 1rem;
-      padding-bottom: 1rem;
-      border-bottom: 1px solid var(--border);
-      margin-bottom: 1.25rem;
+      background: var(--logo-bg);
+      padding: var(--logo-pad);
+      border-radius: 0.5rem;
     }
 
-    .brand h1 {
-      font-size: 1.35rem;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+    .logo-img {
+      height: 36px;
+      width: auto;
+      display: block;
+      object-fit: contain;
     }
 
-    .brand p {
-      font-size: 0.85rem;
-      color: var(--muted);
+    .logo-fallback {
+      font-size: 1.45rem;
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: #111827;
+      display: none;
     }
 
-    .header-actions,
-    .toolbar,
-    .card-actions,
-    .modal-actions {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.6rem;
-      align-items: center;
+    html[data-theme="dark"] .logo-fallback {
+      color: #f8fafc;
     }
 
+    .logo-fallback span {
+      color: #d93829;
+    }
+
+    .logo-fallback i {
+      font-weight: 400;
+    }
+
+    /* Inputs & Buttons */
     button,
     input,
     select,
@@ -82,21 +137,26 @@
       color: var(--text);
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 0.5rem;
-      padding: 0.55rem 0.8rem;
+      border-radius: var(--radius-sm);
+      padding: 0.6rem 0.85rem;
+      transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
     input:focus,
     select:focus,
     textarea:focus {
-      outline: 2px solid var(--accent);
-      outline-offset: 1px;
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
     button {
       cursor: pointer;
       font-weight: 600;
-      transition: background 0.15s ease, border-color 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
     }
 
     button:hover {
@@ -105,23 +165,143 @@
 
     button.primary {
       background: var(--accent);
-      color: var(--accent-ink);
+      color: #ffffff;
       border-color: var(--accent);
     }
 
     button.primary:hover {
-      filter: brightness(1.06);
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    button.ghost {
+      background: transparent;
+      border-color: var(--border);
     }
 
     button.danger {
       color: var(--danger);
-      border-color: rgba(248, 113, 113, 0.35);
+      border-color: rgba(239, 68, 68, 0.35);
     }
 
-    button.active-pill {
+    button.pill {
+      border-radius: 999px;
+      padding: 0.42rem 0.9rem;
+      font-size: 0.85rem;
+      background: var(--surface);
+    }
+
+    button.pill.active {
       background: var(--accent);
-      color: var(--accent-ink);
+      color: #ffffff;
       border-color: var(--accent);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Auth Screen */
+    .auth-shell {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 1.5rem;
+      position: relative;
+    }
+
+    .auth-theme-toggle {
+      position: absolute;
+      top: 1.25rem;
+      right: 1.25rem;
+    }
+
+    .auth-card {
+      width: 100%;
+      max-width: 410px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 1.15rem;
+      padding: 2.2rem 2rem;
+      box-shadow: var(--shadow);
+      text-align: center;
+    }
+
+    .auth-card .logo-wrap {
+      margin-bottom: 1rem;
+    }
+
+    .auth-card .logo-img {
+      height: 44px;
+    }
+
+    .auth-title {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      margin-bottom: 1.6rem;
+    }
+
+    .auth-form {
+      text-align: left;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 0.35rem;
+      margin-bottom: 1rem;
+    }
+
+    .field label {
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .auth-status {
+      margin-top: 0.9rem;
+      font-size: 0.85rem;
+      min-height: 1.25rem;
+      text-align: center;
+      color: var(--danger);
+    }
+
+    /* App Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.9rem 1.15rem;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      margin-bottom: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.9rem;
+      flex-wrap: wrap;
+    }
+
+    .brand-title {
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      align-items: center;
     }
 
     .status-bar {
@@ -130,9 +310,10 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.85rem;
+      font-size: 0.83rem;
       color: var(--muted);
       margin-bottom: 1rem;
+      padding: 0 0.2rem;
     }
 
     .status-msg.ok {
@@ -143,122 +324,107 @@
       color: var(--danger);
     }
 
-    .auth-card {
-      max-width: 420px;
-      margin: 3rem auto;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 1.5rem;
-    }
-
-    .auth-card h2 {
-      margin-bottom: 0.35rem;
-      font-size: 1.2rem;
-    }
-
-    .auth-card p {
-      color: var(--muted);
-      font-size: 0.9rem;
-      margin-bottom: 1rem;
-    }
-
-    .field {
+    /* Search & Filter Toolbar */
+    .toolbar {
       display: flex;
       flex-direction: column;
-      gap: 0.35rem;
-      margin-bottom: 0.9rem;
-    }
-
-    .field label {
-      font-size: 0.85rem;
-      color: var(--muted);
-      font-weight: 600;
-    }
-
-    .toolbar {
+      gap: 0.75rem;
       margin-bottom: 1.25rem;
     }
 
-    .toolbar input[type="search"] {
-      flex: 1 1 240px;
-      min-width: 200px;
+    .search-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
     }
 
+    .search-row input[type="search"] {
+      flex: 1 1 260px;
+      min-width: 220px;
+    }
+
+    .tag-filter-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      align-items: center;
+    }
+
+    /* Cards Grid */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
       gap: 1rem;
     }
 
     .card {
       background: var(--surface);
       border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 1rem;
+      border-radius: var(--radius);
+      padding: 1.1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 0.85rem;
+      box-shadow: var(--shadow);
     }
 
     .card-top {
       display: flex;
       justify-content: space-between;
       align-items: flex-start;
-      gap: 0.5rem;
+      gap: 0.6rem;
     }
 
     .card-title {
-      font-size: 1.05rem;
+      font-size: 1.08rem;
       font-weight: 700;
+      letter-spacing: -0.01em;
     }
 
     .card-address {
-      font-size: 0.88rem;
+      font-size: 0.86rem;
       color: var(--muted);
+      margin-top: 0.12rem;
     }
 
     .tags {
       display: flex;
       flex-wrap: wrap;
       gap: 0.35rem;
+      justify-content: flex-end;
     }
 
     .badge {
-      font-size: 0.75rem;
+      font-size: 0.72rem;
       font-weight: 700;
-      padding: 0.18rem 0.55rem;
+      padding: 0.2rem 0.58rem;
       border-radius: 999px;
       text-transform: uppercase;
-      letter-spacing: 0.03em;
+      letter-spacing: 0.04em;
       background: var(--surface-2);
       color: var(--muted);
     }
 
-    .badge.keys {
-      background: var(--keys-bg);
-      color: var(--keys-text);
-    }
+    .badge.keys { background: var(--t-keys-bg); color: var(--t-keys-fg); }
+    .badge.alarms { background: var(--t-alarms-bg); color: var(--t-alarms-fg); }
+    .badge.cctvs { background: var(--t-cctvs-bg); color: var(--t-cctvs-fg); }
+    .badge.gates { background: var(--t-gates-bg); color: var(--t-gates-fg); }
+    .badge.cars { background: var(--t-cars-bg); color: var(--t-cars-fg); }
 
-    .badge.alarms {
-      background: var(--alarms-bg);
-      color: var(--alarms-text);
-    }
-
-    .kv-list {
-      background: rgba(15, 23, 42, 0.55);
+    .kv-list,
+    .maint-box {
+      background: var(--surface-inset);
       border: 1px solid var(--border);
-      border-radius: 0.5rem;
+      border-radius: var(--radius-sm);
       padding: 0.65rem 0.75rem;
-      font-size: 0.86rem;
-      display: grid;
-      gap: 0.3rem;
+      font-size: 0.85rem;
     }
 
     .kv-row {
       display: flex;
       justify-content: space-between;
       gap: 0.75rem;
+      padding: 0.18rem 0;
       word-break: break-word;
     }
 
@@ -271,25 +437,68 @@
       text-align: right;
     }
 
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .maint-item {
+      display: grid;
+      grid-template-columns: 92px 1fr;
+      gap: 0.5rem;
+      padding: 0.3rem 0;
+      border-top: 1px dashed var(--border);
+      font-size: 0.84rem;
+    }
+
+    .maint-item:first-of-type {
+      border-top: none;
+      padding-top: 0.1rem;
+    }
+
+    .maint-date {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
     .notes {
-      font-size: 0.88rem;
-      color: #cbd5e1;
+      font-size: 0.87rem;
+      color: var(--text);
+      opacity: 0.9;
       white-space: pre-wrap;
+    }
+
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-top: auto;
+      padding-top: 0.2rem;
+    }
+
+    /* Table View */
+    .table-wrap {
+      overflow-x: auto;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
     }
 
     table {
       width: 100%;
       border-collapse: collapse;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      overflow: hidden;
-      font-size: 0.88rem;
+      font-size: 0.86rem;
     }
 
     th,
     td {
-      padding: 0.7rem 0.8rem;
+      padding: 0.75rem 0.85rem;
       text-align: left;
       border-bottom: 1px solid var(--border);
       vertical-align: top;
@@ -298,7 +507,7 @@
     th {
       background: var(--surface-2);
       color: var(--muted);
-      font-size: 0.78rem;
+      font-size: 0.74rem;
       text-transform: uppercase;
       letter-spacing: 0.04em;
     }
@@ -307,109 +516,199 @@
       border-bottom: none;
     }
 
-    .table-wrap {
-      overflow-x: auto;
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 3rem 1.25rem;
+      color: var(--muted);
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: var(--radius);
     }
 
+    /* Modal */
     dialog {
       margin: auto;
       background: var(--surface);
       color: var(--text);
       border: 1px solid var(--border);
-      border-radius: 0.75rem;
-      padding: 1.35rem;
-      width: min(560px, calc(100vw - 2rem));
+      border-radius: 1rem;
+      padding: 1.5rem;
+      width: min(640px, calc(100vw - 1.5rem));
       max-height: calc(100vh - 2rem);
       overflow-y: auto;
+      box-shadow: var(--shadow);
     }
 
     dialog::backdrop {
-      background: rgba(2, 6, 23, 0.75);
+      background: rgba(2, 6, 23, 0.72);
+      backdrop-filter: blur(4px);
     }
 
     .two-col {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 0.75rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.8rem;
     }
 
-    .empty {
-      text-align: center;
-      padding: 2.5rem 1rem;
-      color: var(--muted);
-      background: var(--surface);
-      border: 1px dashed var(--border);
-      border-radius: 0.75rem;
+    .tag-checkboxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.55rem;
+      padding-top: 0.15rem;
     }
 
-    .hidden {
-      display: none !important;
+    .tag-check {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      padding: 0.4rem 0.75rem;
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      background: var(--surface-inset);
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      color: var(--text);
+    }
+
+    .maint-editor {
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .maint-editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.65rem;
+    }
+
+    .maint-entry-row {
+      display: grid;
+      grid-template-columns: 150px 1fr auto;
+      gap: 0.5rem;
+      margin-bottom: 0.5rem;
+      align-items: center;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 0.6rem;
+      margin-top: 1rem;
+    }
+
+    @media (max-width: 560px) {
+      .maint-entry-row {
+        grid-template-columns: 1fr;
+      }
+      .maint-item {
+        grid-template-columns: 1fr;
+        gap: 0.1rem;
+      }
     }
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- LOGIN VIEW (Clean: Logo, Title, Username/Password) -->
+  <section id="authSection" class="auth-shell">
+    <button type="button" class="ghost auth-theme-toggle" data-theme-toggle aria-label="Toggle theme">
+      ☀️ Light Mode
+    </button>
+
+    <div class="auth-card">
+      <div class="logo-wrap">
+        <img
+          src="alarmlock-logo-white_2.png"
+          alt="AlarmLock Total Security"
+          class="logo-img"
+          onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
+        />
+        <span class="logo-fallback"><span>Alarm</span><i>lock</i></span>
+      </div>
+      <h1 class="auth-title">Alarmlock Records</h1>
+
+      <form id="loginForm" class="auth-form">
+        <div class="field">
+          <label for="loginEmail">Username (Email)</label>
+          <input id="loginEmail" type="email" autocomplete="username" placeholder="name@example.com" required />
+        </div>
+        <div class="field">
+          <label for="loginPassword">Password</label>
+          <input id="loginPassword" type="password" autocomplete="current-password" placeholder="••••••••" required />
+        </div>
+        <button type="submit" class="primary" style="width: 100%; margin-top: 0.35rem;">
+          Sign In
+        </button>
+        <div id="authStatus" class="auth-status"></div>
+      </form>
+    </div>
+  </section>
+
+  <!-- MAIN APP VIEW -->
+  <div id="appSection" class="container hidden">
     <header>
       <div class="brand">
-        <h1>AlarmlockRecords</h1>
-        <p>Customer Keys &amp; Alarms Knowledge Base · Project <code>hvkhzqctzkwndkwztyzz</code></p>
+        <div class="logo-wrap">
+          <img
+            src="alarmlock-logo-white_2.png"
+            alt="AlarmLock Total Security"
+            class="logo-img"
+            onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
+          />
+          <span class="logo-fallback"><span>Alarm</span><i>lock</i></span>
+        </div>
+        <span class="brand-title">Alarmlock Records</span>
       </div>
-      <div class="header-actions" id="headerActions">
-        <button type="button" class="primary" id="newRecordBtn" hidden>+ New Record</button>
-        <button type="button" id="viewToggleBtn" hidden>Table View</button>
-        <button type="button" id="exportJsonBtn" hidden>Export JSON</button>
-        <button type="button" id="signOutBtn" hidden>Sign Out</button>
+
+      <div class="header-actions">
+        <button type="button" class="primary" id="newRecordBtn">+ New Record</button>
+        <button type="button" id="viewToggleBtn">Table View</button>
+        <button type="button" id="exportJsonBtn">Export JSON</button>
+        <button type="button" class="ghost" data-theme-toggle>☀️ Light Mode</button>
+        <button type="button" class="ghost" id="signOutBtn">Sign Out</button>
       </div>
     </header>
 
     <div class="status-bar">
-      <span id="connectionStatus">Initializing…</span>
+      <span id="connectionStatus">Connected</span>
       <span id="statusMessage" class="status-msg"></span>
     </div>
 
-    <!-- Sign-In View -->
-    <section id="authSection" class="auth-card">
-      <h2>Technician Sign In</h2>
-      <p>Sign in with your Supabase account to access <code>public.kb_items</code>.</p>
-      <form id="loginForm">
-        <div class="field">
-          <label for="loginEmail">Email</label>
-          <input id="loginEmail" type="email" autocomplete="email" required />
-        </div>
-        <div class="field">
-          <label for="loginPassword">Password</label>
-          <input id="loginPassword" type="password" autocomplete="current-password" required />
-        </div>
-        <button type="submit" class="primary" style="width: 100%;">Sign In</button>
-      </form>
-    </section>
-
-    <!-- Main App View -->
-    <main id="appSection" class="hidden">
-      <div class="toolbar">
+    <div class="toolbar">
+      <div class="search-row">
         <input
           id="searchInput"
           type="search"
-          placeholder="Search customer, address, key code, panel, or notes…"
+          placeholder="Search by name, address, service, code, or maintenance…"
         />
         <select id="scopeSelect" aria-label="Search scope">
-          <option value="all">All fields</option>
-          <option value="customer">Customer</option>
-          <option value="address">Address</option>
-          <option value="fields">Key / Alarm details</option>
-          <option value="notes">Notes</option>
+          <option value="all">Search: All</option>
+          <option value="name">Search: Name</option>
+          <option value="address">Search: Address</option>
+          <option value="service">Search: Service</option>
         </select>
-        <button type="button" class="active-pill" data-tag-filter="all">All</button>
-        <button type="button" data-tag-filter="keys">Keys</button>
-        <button type="button" data-tag-filter="alarms">Alarms</button>
       </div>
 
-      <div id="cardsContainer" class="grid"></div>
-      <div id="tableContainer" class="table-wrap hidden"></div>
-    </main>
+      <div class="tag-filter-row">
+        <button type="button" class="pill active" data-tag-filter="all">All</button>
+        <button type="button" class="pill" data-tag-filter="keys">Keys</button>
+        <button type="button" class="pill" data-tag-filter="alarms">Alarms</button>
+        <button type="button" class="pill" data-tag-filter="cctvs">CCTVs</button>
+        <button type="button" class="pill" data-tag-filter="gates">Gates</button>
+        <button type="button" class="pill" data-tag-filter="cars">Cars</button>
+      </div>
+    </div>
+
+    <div id="cardsContainer" class="grid"></div>
+    <div id="tableContainer" class="table-wrap hidden"></div>
   </div>
 
-  <!-- Create / Edit Record Modal -->
+  <!-- CREATE / EDIT RECORD MODAL -->
   <dialog id="recordDialog">
     <form id="recordForm" method="dialog">
       <h2 id="dialogTitle" style="margin-bottom: 1rem;">New Record</h2>
@@ -418,54 +717,53 @@
       <div class="two-col">
         <div class="field">
           <label for="customerName">Customer Name *</label>
-          <input id="customerName" type="text" required placeholder="e.g. Shawn / Ray Small Dr" />
+          <input id="customerName" type="text" required placeholder="e.g. Sally Curtis" />
         </div>
         <div class="field">
           <label for="address">Address</label>
-          <input id="address" type="text" placeholder="e.g. 93 Ray Small Dr, Papakura" />
+          <input id="address" type="text" placeholder="e.g. 55 Longford Park Dr, Takanini" />
         </div>
       </div>
 
       <div class="field">
-        <label>Categories / Tags</label>
-        <div style="display: flex; gap: 1rem; flex-wrap: wrap; padding-top: 0.2rem;">
-          <label style="display: flex; align-items: center; gap: 0.4rem; font-weight: 500; color: var(--text);">
-            <input type="checkbox" id="tagKeys" value="keys" /> Keys
-          </label>
-          <label style="display: flex; align-items: center; gap: 0.4rem; font-weight: 500; color: var(--text);">
-            <input type="checkbox" id="tagAlarms" value="alarms" /> Alarms
-          </label>
+        <label>Service Tags</label>
+        <div class="tag-checkboxes">
+          <label class="tag-check"><input type="checkbox" name="serviceTag" value="keys" /> Keys</label>
+          <label class="tag-check"><input type="checkbox" name="serviceTag" value="alarms" /> Alarms</label>
+          <label class="tag-check"><input type="checkbox" name="serviceTag" value="cctvs" /> CCTVs</label>
+          <label class="tag-check"><input type="checkbox" name="serviceTag" value="gates" /> Gates</label>
+          <label class="tag-check"><input type="checkbox" name="serviceTag" value="cars" /> Cars</label>
         </div>
       </div>
 
       <div class="two-col">
         <div class="field">
-          <label for="fieldKeyType">Key Type</label>
-          <input id="fieldKeyType" type="text" placeholder="e.g. Yale / Restricted / Master" />
+          <label for="fieldServiceSummary">Service / System Model</label>
+          <input id="fieldServiceSummary" type="text" placeholder="e.g. DSC Neo HS2016 / Hikvision NVR" />
         </div>
         <div class="field">
-          <label for="fieldKeyCode">Key / Lock Code</label>
-          <input id="fieldKeyCode" type="text" placeholder="e.g. B412 / Pin 1234" />
+          <label for="fieldKeyCode">Key / Lock / Remote Code</label>
+          <input id="fieldKeyCode" type="text" placeholder="e.g. Key B412 / Pin / Rego" />
         </div>
       </div>
 
-      <div class="two-col">
-        <div class="field">
-          <label for="fieldPanelModel">Alarm Panel</label>
-          <input id="fieldPanelModel" type="text" placeholder="e.g. DSC PowerSeries Neo HS2016" />
+      <!-- Maintenance History Log -->
+      <div class="maint-editor">
+        <div class="maint-editor-head">
+          <span class="section-label" style="margin: 0;">Maintenance Log (Date &amp; What Happened)</span>
+          <button type="button" id="addMaintBtn" style="padding: 0.35rem 0.7rem; font-size: 0.8rem;">
+            + Add Maintenance
+          </button>
         </div>
-        <div class="field">
-          <label for="fieldZoneOrMaster">Master / Zone / Fault Notes</label>
-          <input id="fieldZoneOrMaster" type="text" placeholder="e.g. Zone 3 garage sensor" />
-        </div>
+        <div id="maintRowsContainer"></div>
       </div>
 
       <div class="field">
-        <label for="notes">Site &amp; Service Notes</label>
-        <textarea id="notes" rows="4" placeholder="Access instructions, gate details, service history…"></textarea>
+        <label for="notes">Notes</label>
+        <textarea id="notes" rows="3" placeholder="Access notes, wiring details, codes, follow-ups…"></textarea>
       </div>
 
-      <div class="modal-actions" style="justify-content: flex-end; margin-top: 1rem;">
+      <div class="modal-actions">
         <button type="button" id="cancelDialogBtn">Cancel</button>
         <button type="submit" class="primary">Save Record</button>
       </div>
@@ -477,7 +775,8 @@
 
     const SUPABASE_URL = "https://hvkhzqctzkwndkwztyzz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_gAZhBKq_qS-uyeY2D5MQIA_hHCUvGtW";
-    const CACHE_KEY = "alarmlock_records_kb_items_v1";
+    const CACHE_KEY = "alarmlock_records_kb_items_v2";
+    const THEME_KEY = "alarmlock_theme";
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -491,13 +790,14 @@
     };
 
     const el = {
-      connectionStatus: document.getElementById("connectionStatus"),
-      statusMessage: document.getElementById("statusMessage"),
       authSection: document.getElementById("authSection"),
       appSection: document.getElementById("appSection"),
       loginForm: document.getElementById("loginForm"),
       loginEmail: document.getElementById("loginEmail"),
       loginPassword: document.getElementById("loginPassword"),
+      authStatus: document.getElementById("authStatus"),
+      connectionStatus: document.getElementById("connectionStatus"),
+      statusMessage: document.getElementById("statusMessage"),
       newRecordBtn: document.getElementById("newRecordBtn"),
       viewToggleBtn: document.getElementById("viewToggleBtn"),
       exportJsonBtn: document.getElementById("exportJsonBtn"),
@@ -513,15 +813,33 @@
       recordId: document.getElementById("recordId"),
       customerName: document.getElementById("customerName"),
       address: document.getElementById("address"),
-      tagKeys: document.getElementById("tagKeys"),
-      tagAlarms: document.getElementById("tagAlarms"),
-      fieldKeyType: document.getElementById("fieldKeyType"),
+      fieldServiceSummary: document.getElementById("fieldServiceSummary"),
       fieldKeyCode: document.getElementById("fieldKeyCode"),
-      fieldPanelModel: document.getElementById("fieldPanelModel"),
-      fieldZoneOrMaster: document.getElementById("fieldZoneOrMaster"),
+      addMaintBtn: document.getElementById("addMaintBtn"),
+      maintRowsContainer: document.getElementById("maintRowsContainer"),
       notes: document.getElementById("notes"),
     };
 
+    /* Theme Handling */
+    function applyTheme(theme) {
+      const next = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", next);
+      localStorage.setItem(THEME_KEY, next);
+      document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+        btn.textContent = next === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+      });
+    }
+
+    applyTheme(localStorage.getItem(THEME_KEY) || "dark");
+
+    document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const current = document.documentElement.getAttribute("data-theme");
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
+    });
+
+    /* Helpers */
     function setStatus(msg, type = "") {
       el.statusMessage.textContent = msg;
       el.statusMessage.className = `status-msg ${type}`.trim();
@@ -539,8 +857,7 @@
     function readCache() {
       try {
         const raw = localStorage.getItem(CACHE_KEY);
-        if (!raw) return [];
-        const parsed = JSON.parse(raw);
+        const parsed = raw ? JSON.parse(raw) : [];
         return Array.isArray(parsed) ? parsed : [];
       } catch {
         return [];
@@ -558,60 +875,95 @@
     function setAuthenticatedUI(user) {
       state.user = user;
       const loggedIn = Boolean(user);
-
       el.authSection.classList.toggle("hidden", loggedIn);
       el.appSection.classList.toggle("hidden", !loggedIn);
+      el.authStatus.textContent = "";
 
-      el.newRecordBtn.hidden = !loggedIn;
-      el.viewToggleBtn.hidden = !loggedIn;
-      el.exportJsonBtn.hidden = !loggedIn;
-      el.signOutBtn.hidden = !loggedIn;
-
-      el.connectionStatus.textContent = loggedIn
-        ? `Signed in as ${user.email} · Synced with AlarmlockRecords`
-        : "Sign in required";
+      if (loggedIn) {
+        el.connectionStatus.textContent = `Signed in as ${user.email}`;
+      }
     }
 
+    /* Maintenance Row Builder */
+    function addMaintRow(date = "", summary = "") {
+      const row = document.createElement("div");
+      row.className = "maint-entry-row";
+      const defaultDate = date || new Date().toISOString().slice(0, 10);
+      row.innerHTML = `
+        <input type="date" class="maint-date-input" value="${escapeHtml(defaultDate)}" />
+        <input type="text" class="maint-text-input" placeholder="What happened (e.g. Replaced 12V battery)" value="${escapeHtml(summary)}" />
+        <button type="button" class="danger remove-maint-btn" style="padding: 0.48rem 0.65rem;">✕</button>
+      `;
+      row.querySelector(".remove-maint-btn").addEventListener("click", () => row.remove());
+      el.maintRowsContainer.appendChild(row);
+    }
+
+    function getMaintenanceFromForm() {
+      const entries = [];
+      el.maintRowsContainer.querySelectorAll(".maint-entry-row").forEach((row) => {
+        const date = row.querySelector(".maint-date-input").value.trim();
+        const summary = row.querySelector(".maint-text-input").value.trim();
+        if (date || summary) {
+          entries.push({ date, summary });
+        }
+      });
+      // Sort newest first
+      entries.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
+      return entries;
+    }
+
+    /* Filtering */
     function getFilteredItems() {
       const q = state.search.trim().toLowerCase();
 
       return state.items.filter((item) => {
-        const tags = Array.isArray(item.tags) ? item.tags : [];
+        const tags = Array.isArray(item.tags) ? item.tags.map((t) => String(t).toLowerCase()) : [];
         if (state.tagFilter !== "all" && !tags.includes(state.tagFilter)) {
           return false;
         }
         if (!q) return true;
 
-        const customer = (item.customer_name || "").toLowerCase();
+        const name = (item.customer_name || "").toLowerCase();
         const address = (item.address || "").toLowerCase();
-        const fieldsText = JSON.stringify(item.fields || {}).toLowerCase();
+        const fields = item.fields || {};
+        const serviceText = [
+          tags.join(" "),
+          fields["Service / System"] || "",
+          fields["Key / Lock Code"] || "",
+          fields["Alarm Panel"] || "",
+          fields["Key Type"] || "",
+        ].join(" ").toLowerCase();
+        const maintText = Array.isArray(fields.maintenance)
+          ? fields.maintenance.map((m) => `${m.date || ""} ${m.summary || ""}`).join(" ").toLowerCase()
+          : "";
         const notes = (item.notes || "").toLowerCase();
 
         switch (state.scope) {
-          case "customer":
-            return customer.includes(q);
+          case "name":
+            return name.includes(q);
           case "address":
             return address.includes(q);
-          case "fields":
-            return fieldsText.includes(q);
-          case "notes":
-            return notes.includes(q);
+          case "service":
+            return serviceText.includes(q);
           default:
             return (
-              customer.includes(q) ||
+              name.includes(q) ||
               address.includes(q) ||
-              fieldsText.includes(q) ||
-              notes.includes(q) ||
-              tags.join(" ").toLowerCase().includes(q)
+              serviceText.includes(q) ||
+              maintText.includes(q) ||
+              notes.includes(q)
             );
         }
       });
     }
 
-    function renderFieldsBlock(fields = {}) {
-      const entries = Object.entries(fields || {}).filter(([, v]) => String(v || "").trim() !== "");
+    /* Rendering */
+    function renderDetailsHtml(fields = {}) {
+      const skip = new Set(["maintenance"]);
+      const entries = Object.entries(fields || {}).filter(
+        ([k, v]) => !skip.has(k) && String(v || "").trim() !== ""
+      );
       if (!entries.length) return "";
-
       const rows = entries
         .map(
           ([k, v]) => `
@@ -622,8 +974,28 @@
           `
         )
         .join("");
-
       return `<div class="kv-list">${rows}</div>`;
+    }
+
+    function renderMaintenanceHtml(fields = {}) {
+      const list = Array.isArray(fields?.maintenance) ? fields.maintenance : [];
+      if (!list.length) return "";
+      const itemsHtml = list
+        .map(
+          (m) => `
+            <div class="maint-item">
+              <span class="maint-date">${escapeHtml(m.date || "—")}</span>
+              <span>${escapeHtml(m.summary || "")}</span>
+            </div>
+          `
+        )
+        .join("");
+      return `
+        <div class="maint-box">
+          <div class="section-label">Maintenance History</div>
+          ${itemsHtml}
+        </div>
+      `;
     }
 
     function renderRecords() {
@@ -643,22 +1015,28 @@
         const bodyRows = filtered
           .map((item) => {
             const tagsHtml = (item.tags || [])
-              .map((t) => `<span class="badge ${escapeHtml(t)}">${escapeHtml(t)}</span>`)
+              .map((t) => `<span class="badge ${escapeHtml(String(t).toLowerCase())}">${escapeHtml(t)}</span>`)
               .join(" ");
-            const details = Object.entries(item.fields || {})
-              .filter(([, v]) => String(v || "").trim() !== "")
+            const fields = item.fields || {};
+            const details = Object.entries(fields)
+              .filter(([k, v]) => k !== "maintenance" && String(v || "").trim() !== "")
               .map(([k, v]) => `<strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}`)
               .join("<br />");
+            const maint = Array.isArray(fields.maintenance)
+              ? fields.maintenance
+                  .map((m) => `<strong>${escapeHtml(m.date || "—")}:</strong> ${escapeHtml(m.summary || "")}`)
+                  .join("<br />")
+              : "";
 
             return `
               <tr>
                 <td><strong>${escapeHtml(item.customer_name)}</strong></td>
                 <td>${escapeHtml(item.address || "")}</td>
-                <td>${tagsHtml}</td>
-                <td>${details || "<span style='color:var(--muted)'>—</span>"}</td>
-                <td>${escapeHtml(item.notes || "")}</td>
+                <td><div class="tags" style="justify-content:flex-start">${tagsHtml}</div></td>
+                <td>${details || "—"}</td>
+                <td>${maint || "—"}</td>
                 <td>
-                  <div class="card-actions">
+                  <div class="card-actions" style="padding:0">
                     <button type="button" data-edit="${escapeHtml(item.id)}">Edit</button>
                     <button type="button" class="danger" data-delete="${escapeHtml(item.id)}">Delete</button>
                   </div>
@@ -672,11 +1050,11 @@
           <table>
             <thead>
               <tr>
-                <th>Customer</th>
+                <th>Name</th>
                 <th>Address</th>
                 <th>Tags</th>
-                <th>Key / Alarm Details</th>
-                <th>Notes</th>
+                <th>Service Details</th>
+                <th>Maintenance</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -690,7 +1068,7 @@
         el.cardsContainer.innerHTML = filtered
           .map((item) => {
             const tagsHtml = (item.tags || [])
-              .map((t) => `<span class="badge ${escapeHtml(t)}">${escapeHtml(t)}</span>`)
+              .map((t) => `<span class="badge ${escapeHtml(String(t).toLowerCase())}">${escapeHtml(t)}</span>`)
               .join("");
 
             return `
@@ -702,7 +1080,8 @@
                   </div>
                   <div class="tags">${tagsHtml}</div>
                 </div>
-                ${renderFieldsBlock(item.fields)}
+                ${renderDetailsHtml(item.fields)}
+                ${renderMaintenanceHtml(item.fields)}
                 ${item.notes ? `<div class="notes">${escapeHtml(item.notes)}</div>` : ""}
                 <div class="card-actions">
                   <button type="button" data-edit="${escapeHtml(item.id)}">Edit</button>
@@ -715,6 +1094,7 @@
       }
     }
 
+    /* Supabase Operations */
     async function loadItems() {
       const cached = readCache();
       if (cached.length && !state.items.length) {
@@ -722,7 +1102,7 @@
         renderRecords();
       }
 
-      setStatus("Syncing with Supabase…");
+      setStatus("Syncing…");
       const { data, error } = await supabase
         .from("kb_items")
         .select("*")
@@ -741,19 +1121,26 @@
 
     function openModal(item = null) {
       el.recordForm.reset();
+      el.maintRowsContainer.innerHTML = "";
       const fields = item?.fields || {};
+      const tags = Array.isArray(item?.tags) ? item.tags.map((t) => String(t).toLowerCase()) : [];
 
       el.recordId.value = item?.id || "";
       el.dialogTitle.textContent = item ? "Edit Record" : "New Record";
       el.customerName.value = item?.customer_name || "";
       el.address.value = item?.address || "";
-      el.tagKeys.checked = Array.isArray(item?.tags) && item.tags.includes("keys");
-      el.tagAlarms.checked = Array.isArray(item?.tags) && item.tags.includes("alarms");
-      el.fieldKeyType.value = fields["Key Type"] || "";
+      el.fieldServiceSummary.value = fields["Service / System"] || fields["Alarm Panel"] || "";
       el.fieldKeyCode.value = fields["Key / Lock Code"] || "";
-      el.fieldPanelModel.value = fields["Alarm Panel"] || "";
-      el.fieldZoneOrMaster.value = fields["Master / Zone / Fault"] || "";
       el.notes.value = item?.notes || "";
+
+      document.querySelectorAll('input[name="serviceTag"]').forEach((cb) => {
+        cb.checked = tags.includes(cb.value);
+      });
+
+      const existingMaint = Array.isArray(fields.maintenance) ? fields.maintenance : [];
+      if (existingMaint.length) {
+        existingMaint.forEach((m) => addMaintRow(m.date || "", m.summary || ""));
+      }
 
       el.recordDialog.showModal();
     }
@@ -762,16 +1149,20 @@
       event.preventDefault();
       if (!state.user) return;
 
-      const tags = [];
-      if (el.tagKeys.checked) tags.push("keys");
-      if (el.tagAlarms.checked) tags.push("alarms");
+      const tags = Array.from(document.querySelectorAll('input[name="serviceTag"]:checked')).map(
+        (cb) => cb.value
+      );
 
       const fields = {};
-      if (el.fieldKeyType.value.trim()) fields["Key Type"] = el.fieldKeyType.value.trim();
-      if (el.fieldKeyCode.value.trim()) fields["Key / Lock Code"] = el.fieldKeyCode.value.trim();
-      if (el.fieldPanelModel.value.trim()) fields["Alarm Panel"] = el.fieldPanelModel.value.trim();
-      if (el.fieldZoneOrMaster.value.trim()) {
-        fields["Master / Zone / Fault"] = el.fieldZoneOrMaster.value.trim();
+      if (el.fieldServiceSummary.value.trim()) {
+        fields["Service / System"] = el.fieldServiceSummary.value.trim();
+      }
+      if (el.fieldKeyCode.value.trim()) {
+        fields["Key / Lock Code"] = el.fieldKeyCode.value.trim();
+      }
+      const maintenance = getMaintenanceFromForm();
+      if (maintenance.length) {
+        fields.maintenance = maintenance;
       }
 
       const payload = {
@@ -788,7 +1179,7 @@
         payload.id = el.recordId.value;
       }
 
-      setStatus("Saving record…");
+      setStatus("Saving…");
       const { error } = await supabase.from("kb_items").upsert(payload);
 
       if (error) {
@@ -798,20 +1189,17 @@
 
       el.recordDialog.close();
       await loadItems();
-      setStatus("Record saved to Supabase.", "ok");
+      setStatus("Record saved.", "ok");
     }
 
     async function deleteRecord(id) {
       if (!confirm("Delete this record permanently?")) return;
-
-      setStatus("Deleting record…");
+      setStatus("Deleting…");
       const { error } = await supabase.from("kb_items").delete().eq("id", id);
-
       if (error) {
         setStatus(`Delete failed: ${error.message}`, "err");
         return;
       }
-
       await loadItems();
       setStatus("Record deleted.", "ok");
     }
@@ -828,16 +1216,16 @@
       URL.revokeObjectURL(url);
     }
 
-    // Event Listeners
+    /* Events */
     el.loginForm.addEventListener("submit", async (e) => {
       e.preventDefault();
-      setStatus("Signing in…");
+      el.authStatus.textContent = "Signing in…";
       const { error } = await supabase.auth.signInWithPassword({
         email: el.loginEmail.value.trim(),
         password: el.loginPassword.value,
       });
       if (error) {
-        setStatus(`Sign-in error: ${error.message}`, "err");
+        el.authStatus.textContent = error.message;
       }
     });
 
@@ -845,10 +1233,10 @@
       await supabase.auth.signOut();
       state.items = [];
       localStorage.removeItem(CACHE_KEY);
-      setStatus("Signed out.", "ok");
     });
 
     el.newRecordBtn.addEventListener("click", () => openModal(null));
+    el.addMaintBtn.addEventListener("click", () => addMaintRow());
     el.cancelDialogBtn.addEventListener("click", () => el.recordDialog.close());
     el.recordForm.addEventListener("submit", saveRecord);
     el.exportJsonBtn.addEventListener("click", exportJson);
@@ -873,7 +1261,7 @@
       btn.addEventListener("click", () => {
         state.tagFilter = btn.dataset.tagFilter;
         document.querySelectorAll("[data-tag-filter]").forEach((b) => {
-          b.classList.toggle("active-pill", b === btn);
+          b.classList.toggle("active", b === btn);
         });
         renderRecords();
       });
@@ -893,7 +1281,6 @@
     el.cardsContainer.addEventListener("click", handleRecordAction);
     el.tableContainer.addEventListener("click", handleRecordAction);
 
-    // Session boot & listener
     supabase.auth.onAuthStateChange(async (_event, session) => {
       setAuthenticatedUI(session?.user || null);
       if (session?.user) {
