@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>AlarmLock Knowledge Base</title>
   <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <style>
     * { box-sizing: border-box; }
     body {
@@ -18,6 +19,18 @@
       max-width: 960px;
       margin: 0 auto;
     }
+    .auth-box {
+      max-width: 400px;
+      margin: 48px auto;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 12px;
+      padding: 20px;
+    }
+    .auth-box h2 {
+      margin: 0 0 6px 0;
+      font-size: 1.2rem;
+    }
     header {
       display: flex;
       flex-wrap: wrap;
@@ -29,6 +42,16 @@
     h1 {
       margin: 0;
       font-size: 1.35rem;
+    }
+    .user-bar {
+      font-size: 0.82rem;
+      color: #475569;
+      margin-bottom: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
     }
     .actions {
       display: flex;
@@ -233,10 +256,34 @@
       gap: 8px;
       margin-top: 12px;
     }
+    .error-msg {
+      color: #b91c1c;
+      font-size: 0.84rem;
+      margin-top: 8px;
+    }
   </style>
 </head>
 <body>
-  <div class="container">
+  <!-- Staff Login Screen -->
+  <div id="loginScreen" class="auth-box">
+    <h2>AlarmLock Staff Login</h2>
+    <div class="muted">Sign in with your authorized AlarmLock staff account.</div>
+    <form onsubmit="handleLogin(event)">
+      <div class="field">
+        <label>Email</label>
+        <input id="loginEmail" type="email" required placeholder="staff@alarmlock.co.nz" />
+      </div>
+      <div class="field">
+        <label>Password</label>
+        <input id="loginPassword" type="password" required placeholder="Password" />
+      </div>
+      <button type="submit" class="primary" style="width: 100%;">Sign In</button>
+      <div id="loginError" class="error-msg"></div>
+    </form>
+  </div>
+
+  <!-- Main Knowledge Base App -->
+  <div id="appScreen" class="container" style="display: none;">
     <header>
       <h1>AlarmLock Knowledge Base</h1>
       <div class="actions">
@@ -244,8 +291,14 @@
         <label class="btn" for="importFile">Import Excel / Xero CSV</label>
         <input id="importFile" type="file" accept=".xlsx,.xls,.csv" onchange="importFileData(event)" />
         <button onclick="exportExcel()">Export Excel</button>
+        <button onclick="handleLogout()">Sign Out</button>
       </div>
     </header>
+
+    <div class="user-bar">
+      <span id="currentUserLabel">Signed in</span>
+      <span id="syncStatus">Synced with Supabase</span>
+    </div>
 
     <input
       id="search"
@@ -277,7 +330,7 @@
         <div class="field">
           <label>Customer Tags (select one or more)</label>
           <div class="tag-checkboxes">
-            <label><input type="checkbox" name="fTags" value="Key Customer" onchange="toggleKeyFields()" /> Key Customer</label>
+            <label><input type="checkbox" name="fTags" value="Key Customer" /> Key Customer</label>
             <label><input type="checkbox" name="fTags" value="Alarm Customer" /> Alarm Customer</label>
             <label><input type="checkbox" name="fTags" value="CCTV Customer" /> CCTV Customer</label>
           </div>
@@ -324,48 +377,14 @@
   </div>
 
   <script>
-    const KEY = "alarmlock_kb_simple_v3";
+    // Replace these two values with your Supabase project URL and anon key
+    const SUPABASE_URL = "https://YOUR_PROJECT_ID.supabase.co";
+    const SUPABASE_ANON_KEY = "YOUR_SUPABASE_ANON_KEY";
+    const TABLE_NAME = "alarmlock_kb";
+
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+    let recordsCache = [];
     let activeFilter = "All";
-
-    const defaults = [
-      {
-        id: "1",
-        name: "Shawn",
-        contact: "027 72978247",
-        address: "93 Ray Small Dr, Papakura",
-        products: "DSC PowerSeries Neo HS2016, Garage Zone Sensor",
-        tags: ["Alarm Customer"],
-        keyCode: "",
-        masterKey: "",
-        keyDetails: "",
-        notes: "Check garage zone fault before arming."
-      },
-      {
-        id: "2",
-        name: "AlarmLock — Mel Garcia",
-        contact: "alarmlock.co.nz",
-        address: "East Tamaki, Auckland",
-        products: "Smart Locks, Cylinders, Exit Buttons, DSC / Paradox / Arrowhead",
-        tags: ["Key Customer", "Alarm Customer"],
-        keyCode: "MK-ET01",
-        masterKey: "Master Group A",
-        keyDetails: "Workshop & office cylinders, commercial deadlocks, restricted keyway",
-        notes: ""
-      }
-    ];
-
-    function getData() {
-      const saved = localStorage.getItem(KEY);
-      if (!saved) {
-        localStorage.setItem(KEY, JSON.stringify(defaults));
-        return [...defaults];
-      }
-      try { return JSON.parse(saved); } catch { return [...defaults]; }
-    }
-
-    function setData(rows) {
-      localStorage.setItem(KEY, JSON.stringify(rows));
-    }
 
     function esc(text) {
       return String(text || "")
@@ -382,11 +401,6 @@
       return "";
     }
 
-    function toggleKeyFields() {
-      // Always keep key fields accessible in the form so they can be filled anytime
-      document.getElementById("keySection").style.display = "block";
-    }
-
     function setFilter(filter) {
       activeFilter = filter;
       document.querySelectorAll(".pill").forEach(btn => {
@@ -395,9 +409,39 @@
       render();
     }
 
+    async function handleLogin(e) {
+      e.preventDefault();
+      document.getElementById("loginError").textContent = "";
+      const email = document.getElementById("loginEmail").value.trim();
+      const password = document.getElementById("loginPassword").value;
+      const { error } = await sb.auth.signInWithPassword({ email, password });
+      if (error) {
+        document.getElementById("loginError").textContent = error.message;
+      }
+    }
+
+    async function handleLogout() {
+      await sb.auth.signOut();
+    }
+
+    async function fetchRecords() {
+      document.getElementById("syncStatus").textContent = "Loading...";
+      const { data, error } = await sb
+        .from(TABLE_NAME)
+        .select("*")
+        .order("updated_at", { ascending: false });
+      if (error) {
+        document.getElementById("syncStatus").textContent = "Error loading records";
+        return;
+      }
+      recordsCache = data || [];
+      document.getElementById("syncStatus").textContent = `Synced (${recordsCache.length} records)`;
+      render();
+    }
+
     function render() {
       const q = document.getElementById("search").value.trim().toLowerCase();
-      const rows = getData().filter(r => {
+      const rows = recordsCache.filter(r => {
         const tags = Array.isArray(r.tags) ? r.tags : [];
         const matchesTag = activeFilter === "All" || tags.includes(activeFilter);
         if (!matchesTag) return false;
@@ -407,9 +451,9 @@
           (r.address || "").toLowerCase().includes(q) ||
           (r.products || "").toLowerCase().includes(q) ||
           (r.contact || "").toLowerCase().includes(q) ||
-          (r.keyCode || "").toLowerCase().includes(q) ||
-          (r.masterKey || "").toLowerCase().includes(q) ||
-          (r.keyDetails || "").toLowerCase().includes(q) ||
+          (r.key_code || "").toLowerCase().includes(q) ||
+          (r.master_key || "").toLowerCase().includes(q) ||
+          (r.key_details || "").toLowerCase().includes(q) ||
           (r.notes || "").toLowerCase().includes(q) ||
           tags.join(" ").toLowerCase().includes(q)
         );
@@ -424,12 +468,12 @@
       list.innerHTML = rows.map(r => {
         const tags = Array.isArray(r.tags) ? r.tags : [];
         const tagHtml = tags.map(t => `<span class="tag ${tagClass(t)}">${esc(t)}</span>`).join("");
-        const hasKeyInfo = r.keyCode || r.masterKey || r.keyDetails || tags.includes("Key Customer");
+        const hasKeyInfo = r.key_code || r.master_key || r.key_details || tags.includes("Key Customer");
         const keyHtml = hasKeyInfo ? `
           <div class="key-box">
-            <div><strong>Key Code:</strong> ${esc(r.keyCode || "—")}</div>
-            <div><strong>Master Key:</strong> ${esc(r.masterKey || "—")}</div>
-            <div><strong>Key Details:</strong> ${esc(r.keyDetails || "—")}</div>
+            <div><strong>Key Code:</strong> ${esc(r.key_code || "—")}</div>
+            <div><strong>Master Key:</strong> ${esc(r.master_key || "—")}</div>
+            <div><strong>Key Details:</strong> ${esc(r.key_details || "—")}</div>
           </div>
         ` : "";
 
@@ -453,14 +497,14 @@
     }
 
     function openForm(id = "") {
-      const item = id ? getData().find(r => r.id === id) : null;
+      const item = id ? recordsCache.find(r => String(r.id) === String(id)) : null;
       const tags = item && Array.isArray(item.tags) ? item.tags : [];
       document.getElementById("modalTitle").textContent = item ? "Edit Record" : "Add Record";
       document.getElementById("editId").value = item ? item.id : "";
       document.getElementById("fName").value = item ? item.name : "";
-      document.getElementById("fKeyCode").value = item ? item.keyCode || "" : "";
-      document.getElementById("fMasterKey").value = item ? item.masterKey || "" : "";
-      document.getElementById("fKeyDetails").value = item ? item.keyDetails || "" : "";
+      document.getElementById("fKeyCode").value = item ? item.key_code || "" : "";
+      document.getElementById("fMasterKey").value = item ? item.master_key || "" : "";
+      document.getElementById("fKeyDetails").value = item ? item.key_details || "" : "";
       document.getElementById("fContact").value = item ? item.contact || "" : "";
       document.getElementById("fAddress").value = item ? item.address || "" : "";
       document.getElementById("fProducts").value = item ? item.products || "" : "";
@@ -468,7 +512,6 @@
       document.querySelectorAll('input[name="fTags"]').forEach(cb => {
         cb.checked = tags.includes(cb.value);
       });
-      toggleKeyFields();
       document.getElementById("modal").classList.add("open");
     }
 
@@ -476,43 +519,48 @@
       document.getElementById("modal").classList.remove("open");
     }
 
-    function save(e) {
+    async function save(e) {
       e.preventDefault();
-      const rows = getData();
-      const id = document.getElementById("editId").value;
+      const idVal = document.getElementById("editId").value;
       const tags = Array.from(document.querySelectorAll('input[name="fTags"]:checked')).map(cb => cb.value);
-      const item = {
-        id: id || String(Date.now()),
+      const payload = {
         name: document.getElementById("fName").value.trim(),
-        keyCode: document.getElementById("fKeyCode").value.trim(),
-        masterKey: document.getElementById("fMasterKey").value.trim(),
-        keyDetails: document.getElementById("fKeyDetails").value.trim(),
+        key_code: document.getElementById("fKeyCode").value.trim(),
+        master_key: document.getElementById("fMasterKey").value.trim(),
+        key_details: document.getElementById("fKeyDetails").value.trim(),
         contact: document.getElementById("fContact").value.trim(),
         address: document.getElementById("fAddress").value.trim(),
         products: document.getElementById("fProducts").value.trim(),
         tags,
-        notes: document.getElementById("fNotes").value.trim()
+        notes: document.getElementById("fNotes").value.trim(),
+        updated_at: new Date().toISOString()
       };
-      const i = rows.findIndex(r => r.id === item.id);
-      if (i >= 0) rows[i] = item;
-      else rows.unshift(item);
-      setData(rows);
-      closeForm();
-      render();
+
+      const query = idVal
+        ? sb.from(TABLE_NAME).update(payload).eq("id", idVal)
+        : sb.from(TABLE_NAME).insert([payload]);
+
+      const { error } = await query;
+      if (!error) {
+        closeForm();
+        await fetchRecords();
+      }
     }
 
-    function removeItem(id) {
-      setData(getData().filter(r => r.id !== id));
-      render();
+    async function removeItem(id) {
+      const { error } = await sb.from(TABLE_NAME).delete().eq("id", id);
+      if (!error) {
+        await fetchRecords();
+      }
     }
 
     function exportExcel() {
-      const ws = XLSX.utils.json_to_sheet(getData().map(r => ({
+      const ws = XLSX.utils.json_to_sheet(recordsCache.map(r => ({
         Name: r.name,
         Tags: (Array.isArray(r.tags) ? r.tags : []).join(", "),
-        KeyCode: r.keyCode || "",
-        MasterKey: r.masterKey || "",
-        KeyDetails: r.keyDetails || "",
+        KeyCode: r.key_code || "",
+        MasterKey: r.master_key || "",
+        KeyDetails: r.key_details || "",
         Contact: r.contact || "",
         Address: r.address || "",
         Products: r.products || "",
@@ -527,11 +575,11 @@
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
-      reader.onload = ev => {
+      reader.onload = async ev => {
         const wb = XLSX.read(new Uint8Array(ev.target.result), { type: "array" });
         const sheet = XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]], { defval: "" });
-        const current = getData();
-        sheet.forEach((row, idx) => {
+        const toInsert = [];
+        sheet.forEach(row => {
           const name = String(row["*ContactName"] || row.ContactName || row.Name || row.Customer || "").trim();
           const address = String(row.Address || row.POAddressLine1 || row.SAAddressLine1 || "").trim();
           const products = String(row.Products || row.ProductsInstalled || row["Products Installed"] || "").trim();
@@ -543,27 +591,40 @@
           const tags = tagsRaw
             ? tagsRaw.split(",").map(s => s.trim()).filter(Boolean)
             : [];
-          current.unshift({
-            id: "imp-" + Date.now() + "-" + idx,
+          toInsert.push({
             name: name || "Unnamed",
-            keyCode,
-            masterKey,
-            keyDetails,
+            key_code: keyCode,
+            master_key: masterKey,
+            key_details: keyDetails,
             contact: String(row.Contact || row.EmailAddress || row.Email || row.Phone || "").trim(),
             address,
             products,
             tags,
-            notes: String(row.Notes || "").trim()
+            notes: String(row.Notes || "").trim(),
+            updated_at: new Date().toISOString()
           });
         });
-        setData(current);
-        render();
+        if (toInsert.length) {
+          await sb.from(TABLE_NAME).insert(toInsert);
+          await fetchRecords();
+        }
         e.target.value = "";
       };
       reader.readAsArrayBuffer(file);
     }
 
-    render();
+    sb.auth.onAuthStateChange(async (_event, session) => {
+      if (session && session.user) {
+        document.getElementById("loginScreen").style.display = "none";
+        document.getElementById("appScreen").style.display = "block";
+        document.getElementById("currentUserLabel").textContent = `Signed in as ${session.user.email}`;
+        await fetchRecords();
+      } else {
+        recordsCache = [];
+        document.getElementById("loginScreen").style.display = "block";
+        document.getElementById("appScreen").style.display = "none";
+      }
+    });
   </script>
 </body>
 </html>
