@@ -139,7 +139,7 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius-sm);
-      padding: 0.6rem 0.85rem;
+      padding: 0.58rem 0.85rem;
       transition: border-color 0.15s ease, background-color 0.15s ease, box-shadow 0.15s ease;
     }
 
@@ -160,6 +160,7 @@
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
+      white-space: nowrap;
     }
 
     button:hover,
@@ -295,19 +296,19 @@
       flex-wrap: wrap;
       align-items: center;
       justify-content: space-between;
-      gap: 1rem;
-      padding: 0.9rem 1.15rem;
+      gap: 0.85rem;
+      padding: 0.85rem 1.1rem;
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
       box-shadow: var(--shadow);
-      margin-bottom: 1rem;
+      margin-bottom: 0.85rem;
     }
 
     .brand {
       display: flex;
       align-items: center;
-      gap: 0.9rem;
+      gap: 0.8rem;
       flex-wrap: wrap;
     }
 
@@ -317,11 +318,32 @@
       letter-spacing: -0.015em;
     }
 
+    .header-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 0.45rem;
+    }
+
+    .session-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.65rem;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+
+    .signed-in-badge {
+      font-weight: 600;
+      color: var(--text);
+    }
+
     .header-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.45rem;
       align-items: center;
+      justify-content: flex-end;
     }
 
     .status-bar {
@@ -330,10 +352,11 @@
       justify-content: space-between;
       align-items: center;
       gap: 0.5rem;
-      font-size: 0.83rem;
+      font-size: 0.82rem;
       color: var(--muted);
       margin-bottom: 1rem;
       padding: 0 0.2rem;
+      min-height: 1.2rem;
     }
 
     .status-msg.ok {
@@ -370,10 +393,10 @@
       align-items: center;
     }
 
-    /* Cards Grid */
+    /* Compact Cards Grid (Name, Address, Product, Tags + View/Edit/Delete) */
     .grid {
       display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(330px, 1fr));
+      grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
       gap: 1rem;
     }
 
@@ -381,10 +404,10 @@
       background: var(--surface);
       border: 1px solid var(--border);
       border-radius: var(--radius);
-      padding: 1.1rem;
+      padding: 1.05rem;
       display: flex;
       flex-direction: column;
-      gap: 0.85rem;
+      gap: 0.7rem;
       box-shadow: var(--shadow);
     }
 
@@ -396,22 +419,36 @@
     }
 
     .card-title {
-      font-size: 1.08rem;
+      font-size: 1.06rem;
       font-weight: 700;
       letter-spacing: -0.01em;
     }
 
     .card-address {
-      font-size: 0.86rem;
+      font-size: 0.85rem;
       color: var(--muted);
-      margin-top: 0.12rem;
+      margin-top: 0.1rem;
+    }
+
+    .card-product {
+      font-size: 0.86rem;
+      color: var(--text);
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.45rem 0.65rem;
+    }
+
+    .card-product span {
+      color: var(--muted);
+      font-size: 0.78rem;
+      margin-right: 0.35rem;
     }
 
     .tags {
       display: flex;
       flex-wrap: wrap;
       gap: 0.35rem;
-      justify-content: flex-end;
     }
 
     .badge {
@@ -431,72 +468,10 @@
     .badge.gates { background: var(--t-gates-bg); color: var(--t-gates-fg); }
     .badge.cars { background: var(--t-cars-bg); color: var(--t-cars-fg); }
 
-    .kv-list,
-    .maint-box {
-      background: var(--surface-inset);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 0.65rem 0.75rem;
-      font-size: 0.85rem;
-    }
-
-    .kv-row {
-      display: flex;
-      justify-content: space-between;
-      gap: 0.75rem;
-      padding: 0.18rem 0;
-      word-break: break-word;
-    }
-
-    .kv-key {
-      color: var(--muted);
-    }
-
-    .kv-val {
-      font-weight: 600;
-      text-align: right;
-    }
-
-    .section-label {
-      font-size: 0.72rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.05em;
-      color: var(--muted);
-      margin-bottom: 0.35rem;
-    }
-
-    .maint-item {
-      display: grid;
-      grid-template-columns: 92px 1fr;
-      gap: 0.5rem;
-      padding: 0.3rem 0;
-      border-top: 1px dashed var(--border);
-      font-size: 0.84rem;
-    }
-
-    .maint-item:first-of-type {
-      border-top: none;
-      padding-top: 0.1rem;
-    }
-
-    .maint-date {
-      font-weight: 700;
-      color: var(--accent);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .notes {
-      font-size: 0.87rem;
-      color: var(--text);
-      opacity: 0.9;
-      white-space: pre-wrap;
-    }
-
     .card-actions {
       display: flex;
       flex-wrap: wrap;
-      gap: 0.5rem;
+      gap: 0.45rem;
       margin-top: auto;
       padding-top: 0.2rem;
     }
@@ -521,7 +496,7 @@
       padding: 0.75rem 0.85rem;
       text-align: left;
       border-bottom: 1px solid var(--border);
-      vertical-align: top;
+      vertical-align: middle;
     }
 
     th {
@@ -546,7 +521,7 @@
       border-radius: var(--radius);
     }
 
-    /* Modal */
+    /* Modals */
     dialog {
       margin: auto;
       background: var(--surface);
@@ -563,6 +538,83 @@
     dialog::backdrop {
       background: rgba(2, 6, 23, 0.72);
       backdrop-filter: blur(4px);
+    }
+
+    .detail-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 0.75rem;
+      margin-bottom: 1rem;
+      padding-bottom: 0.75rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .kv-list,
+    .maint-box {
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.85rem;
+      font-size: 0.86rem;
+      margin-bottom: 0.85rem;
+    }
+
+    .kv-row {
+      display: flex;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.22rem 0;
+      word-break: break-word;
+    }
+
+    .kv-key {
+      color: var(--muted);
+    }
+
+    .kv-val {
+      font-weight: 600;
+      text-align: right;
+    }
+
+    .section-label {
+      font-size: 0.72rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+    }
+
+    .maint-item {
+      display: grid;
+      grid-template-columns: 96px 1fr;
+      gap: 0.5rem;
+      padding: 0.32rem 0;
+      border-top: 1px dashed var(--border);
+      font-size: 0.85rem;
+    }
+
+    .maint-item:first-of-type {
+      border-top: none;
+      padding-top: 0.1rem;
+    }
+
+    .maint-date {
+      font-weight: 700;
+      color: var(--accent);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .notes {
+      font-size: 0.88rem;
+      color: var(--text);
+      background: var(--surface-inset);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 0.7rem 0.85rem;
+      white-space: pre-wrap;
+      margin-bottom: 0.85rem;
     }
 
     .two-col {
@@ -617,15 +669,40 @@
 
     .modal-actions {
       display: flex;
+      flex-wrap: wrap;
       justify-content: flex-end;
       gap: 0.6rem;
       margin-top: 1rem;
     }
 
-    @media (max-width: 560px) {
+    /* Mobile Mode: Logo / Icon Only on Buttons */
+    @media (max-width: 600px) {
+      header {
+        align-items: center;
+      }
+
+      .header-right {
+        align-items: flex-end;
+        gap: 0.35rem;
+      }
+
+      .btn-label {
+        display: none;
+      }
+
+      .icon-only-btn {
+        padding: 0.55rem 0.65rem;
+        min-width: 2.35rem;
+      }
+
+      .brand-title {
+        font-size: 1rem;
+      }
+
       .maint-entry-row {
         grid-template-columns: 1fr;
       }
+
       .maint-item {
         grid-template-columns: 1fr;
         gap: 0.1rem;
@@ -634,10 +711,16 @@
   </style>
 </head>
 <body>
-  <!-- LOGIN VIEW (Clean: Logo, Title, Username/Password) -->
+  <!-- LOGIN VIEW -->
   <section id="authSection" class="auth-shell">
-    <button type="button" class="ghost auth-theme-toggle" data-theme-toggle aria-label="Toggle theme">
-      ☀️ Light Mode
+    <button
+      type="button"
+      class="ghost auth-theme-toggle icon-only-btn"
+      data-theme-toggle
+      aria-label="Toggle theme"
+      title="Toggle Light/Dark Mode"
+    >
+      <span class="btn-icon">☀️</span><span class="btn-label">Light Mode</span>
     </button>
 
     <div class="auth-card">
@@ -685,26 +768,56 @@
         <span class="brand-title">Alarmlock Records</span>
       </div>
 
-      <div class="header-actions">
-        <button type="button" class="primary" id="newRecordBtn">+ New Record</button>
-        <a
-          id="masterDriveBtn"
-          class="btn-link ghost"
-          href="https://drive.google.com/drive/folders/1ZW--xdDh2LsuZFXZEJ06xPccqxzi3j5J?usp=drive_link"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          📁 Drive Folder
-        </a>
-        <button type="button" id="viewToggleBtn">Table View</button>
-        <button type="button" id="exportJsonBtn">Export JSON</button>
-        <button type="button" class="ghost" data-theme-toggle>☀️ Light Mode</button>
-        <button type="button" class="ghost" id="signOutBtn">Sign Out</button>
+      <div class="header-right">
+        <div class="session-meta">
+          <span id="signedInDisplay" class="signed-in-badge"></span>
+          <button
+            type="button"
+            class="ghost icon-only-btn"
+            data-theme-toggle
+            aria-label="Toggle theme"
+            title="Toggle Light/Dark Mode"
+            style="padding: 0.35rem 0.55rem; font-size: 0.8rem;"
+          >
+            <span class="btn-icon">☀️</span><span class="btn-label">Light Mode</span>
+          </button>
+          <button
+            type="button"
+            class="ghost icon-only-btn"
+            id="signOutBtn"
+            aria-label="Sign out"
+            title="Sign Out"
+            style="padding: 0.35rem 0.55rem; font-size: 0.8rem;"
+          >
+            <span class="btn-icon">⎋</span><span class="btn-label">Sign Out</span>
+          </button>
+        </div>
+
+        <div class="header-actions">
+          <button type="button" class="primary icon-only-btn" id="newRecordBtn" title="New Record">
+            <span class="btn-icon">＋</span><span class="btn-label">New Record</span>
+          </button>
+          <a
+            id="masterDriveBtn"
+            class="btn-link ghost icon-only-btn"
+            href="https://drive.google.com/drive/folders/1ZW--xdDh2LsuZFXZEJ06xPccqxzi3j5J?usp=drive_link"
+            target="_blank"
+            rel="noopener noreferrer"
+            title="Open Google Drive Folder"
+          >
+            <span class="btn-icon">📁</span><span class="btn-label">Drive Folder</span>
+          </a>
+          <button type="button" class="icon-only-btn" id="viewToggleBtn" title="Switch Card / Table View">
+            <span class="btn-icon" id="viewToggleIcon">☰</span><span class="btn-label" id="viewToggleLabel">Table View</span>
+          </button>
+          <button type="button" class="icon-only-btn" id="exportJsonBtn" title="Export JSON">
+            <span class="btn-icon">⬇</span><span class="btn-label">Export JSON</span>
+          </button>
+        </div>
       </div>
     </header>
 
     <div class="status-bar">
-      <span id="connectionStatus">Connected</span>
       <span id="statusMessage" class="status-msg"></span>
     </div>
 
@@ -713,13 +826,13 @@
         <input
           id="searchInput"
           type="search"
-          placeholder="Search by name, address, service, code, or maintenance…"
+          placeholder="Search by name, address, product, tag, or maintenance…"
         />
         <select id="scopeSelect" aria-label="Search scope">
           <option value="all">Search: All</option>
           <option value="name">Search: Name</option>
           <option value="address">Search: Address</option>
-          <option value="service">Search: Service</option>
+          <option value="service">Search: Product</option>
         </select>
       </div>
 
@@ -736,6 +849,15 @@
     <div id="cardsContainer" class="grid"></div>
     <div id="tableContainer" class="table-wrap hidden"></div>
   </div>
+
+  <!-- VIEW RECORD DETAILS MODAL -->
+  <dialog id="viewDialog">
+    <div id="viewDialogBody"></div>
+    <div class="modal-actions">
+      <button type="button" id="viewEditBtn">Edit</button>
+      <button type="button" class="primary" id="closeViewDialogBtn">Close</button>
+    </div>
+  </dialog>
 
   <!-- CREATE / EDIT RECORD MODAL -->
   <dialog id="recordDialog">
@@ -767,7 +889,7 @@
 
       <div class="two-col">
         <div class="field">
-          <label for="fieldServiceSummary">Service / System Model</label>
+          <label for="fieldServiceSummary">Product / System Model</label>
           <input id="fieldServiceSummary" type="text" placeholder="e.g. DSC Neo HS2016 / Hikvision NVR" />
         </div>
         <div class="field">
@@ -823,8 +945,13 @@
     const SUPABASE_URL = "https://hvkhzqctzkwndkwztyzz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_gAZhBKq_qS-uyeY2D5MQIA_hHCUvGtW";
     const MASTER_DRIVE_URL = "https://drive.google.com/drive/folders/1ZW--xdDh2LsuZFXZEJ06xPccqxzi3j5J?usp=drive_link";
-    const CACHE_KEY = "alarmlock_records_kb_items_v3";
+    const CACHE_KEY = "alarmlock_records_kb_items_v4";
     const THEME_KEY = "alarmlock_theme";
+
+    // Add email aliases here (lowercase keys)
+    const USER_ALIASES = {
+      "alvarias12@gmail.com": "Allen",
+    };
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
 
@@ -835,6 +962,7 @@
       tagFilter: "all",
       tableView: false,
       user: null,
+      viewingId: null,
     };
 
     const el = {
@@ -844,17 +972,23 @@
       loginEmail: document.getElementById("loginEmail"),
       loginPassword: document.getElementById("loginPassword"),
       authStatus: document.getElementById("authStatus"),
-      connectionStatus: document.getElementById("connectionStatus"),
+      signedInDisplay: document.getElementById("signedInDisplay"),
       statusMessage: document.getElementById("statusMessage"),
       newRecordBtn: document.getElementById("newRecordBtn"),
       masterDriveBtn: document.getElementById("masterDriveBtn"),
       viewToggleBtn: document.getElementById("viewToggleBtn"),
+      viewToggleIcon: document.getElementById("viewToggleIcon"),
+      viewToggleLabel: document.getElementById("viewToggleLabel"),
       exportJsonBtn: document.getElementById("exportJsonBtn"),
       signOutBtn: document.getElementById("signOutBtn"),
       searchInput: document.getElementById("searchInput"),
       scopeSelect: document.getElementById("scopeSelect"),
       cardsContainer: document.getElementById("cardsContainer"),
       tableContainer: document.getElementById("tableContainer"),
+      viewDialog: document.getElementById("viewDialog"),
+      viewDialogBody: document.getElementById("viewDialogBody"),
+      viewEditBtn: document.getElementById("viewEditBtn"),
+      closeViewDialogBtn: document.getElementById("closeViewDialogBtn"),
       recordDialog: document.getElementById("recordDialog"),
       recordForm: document.getElementById("recordForm"),
       dialogTitle: document.getElementById("dialogTitle"),
@@ -872,13 +1006,22 @@
 
     el.masterDriveBtn.href = MASTER_DRIVE_URL;
 
+    /* Alias Resolution */
+    function resolveUserAlias(email = "") {
+      const normalized = String(email || "").trim().toLowerCase();
+      return USER_ALIASES[normalized] || email || "User";
+    }
+
     /* Theme Handling */
     function applyTheme(theme) {
       const next = theme === "light" ? "light" : "dark";
       document.documentElement.setAttribute("data-theme", next);
       localStorage.setItem(THEME_KEY, next);
       document.querySelectorAll("[data-theme-toggle]").forEach((btn) => {
-        btn.textContent = next === "dark" ? "☀️ Light Mode" : "🌙 Dark Mode";
+        const icon = btn.querySelector(".btn-icon");
+        const label = btn.querySelector(".btn-label");
+        if (icon) icon.textContent = next === "dark" ? "☀️" : "🌙";
+        if (label) label.textContent = next === "dark" ? "Light Mode" : "Dark Mode";
       });
     }
 
@@ -917,6 +1060,16 @@
       }
     }
 
+    function getProductText(item) {
+      const fields = item?.fields || {};
+      return (
+        fields["Service / System"] ||
+        fields["Product"] ||
+        fields["Alarm Panel"] ||
+        ""
+      ).trim();
+    }
+
     function readCache() {
       try {
         const raw = localStorage.getItem(CACHE_KEY);
@@ -943,7 +1096,7 @@
       el.authStatus.textContent = "";
 
       if (loggedIn) {
-        el.connectionStatus.textContent = `Signed in as ${user.email}`;
+        el.signedInDisplay.textContent = `Signed in as ${resolveUserAlias(user.email)}`;
       }
     }
 
@@ -987,12 +1140,11 @@
 
         const name = (item.customer_name || "").toLowerCase();
         const address = (item.address || "").toLowerCase();
+        const product = getProductText(item).toLowerCase();
         const fields = item.fields || {};
-        const serviceText = [
+        const extraText = [
           tags.join(" "),
-          fields["Service / System"] || "",
           fields["Key / Lock Code"] || "",
-          fields["Alarm Panel"] || "",
           fields["Key Type"] || "",
         ].join(" ").toLowerCase();
         const maintText = Array.isArray(fields.maintenance)
@@ -1006,12 +1158,13 @@
           case "address":
             return address.includes(q);
           case "service":
-            return serviceText.includes(q);
+            return product.includes(q) || tags.join(" ").includes(q);
           default:
             return (
               name.includes(q) ||
               address.includes(q) ||
-              serviceText.includes(q) ||
+              product.includes(q) ||
+              extraText.includes(q) ||
               maintText.includes(q) ||
               notes.includes(q)
             );
@@ -1019,45 +1172,11 @@
       });
     }
 
-    /* Rendering */
-    function renderDetailsHtml(fields = {}) {
-      const skip = new Set(["maintenance", "Drive Link"]);
-      const entries = Object.entries(fields || {}).filter(
-        ([k, v]) => !skip.has(k) && String(v || "").trim() !== ""
-      );
-      if (!entries.length) return "";
-      const rows = entries
-        .map(
-          ([k, v]) => `
-            <div class="kv-row">
-              <span class="kv-key">${escapeHtml(k)}</span>
-              <span class="kv-val">${escapeHtml(v)}</span>
-            </div>
-          `
-        )
+    /* Rendering (Visible on cards & table: Name, Address, Product, Tags + View/Edit/Delete) */
+    function renderTagsHtml(tags = []) {
+      return (tags || [])
+        .map((t) => `<span class="badge ${escapeHtml(String(t).toLowerCase())}">${escapeHtml(t)}</span>`)
         .join("");
-      return `<div class="kv-list">${rows}</div>`;
-    }
-
-    function renderMaintenanceHtml(fields = {}) {
-      const list = Array.isArray(fields?.maintenance) ? fields.maintenance : [];
-      if (!list.length) return "";
-      const itemsHtml = list
-        .map(
-          (m) => `
-            <div class="maint-item">
-              <span class="maint-date">${escapeHtml(m.date || "—")}</span>
-              <span>${escapeHtml(m.summary || "")}</span>
-            </div>
-          `
-        )
-        .join("");
-      return `
-        <div class="maint-box">
-          <div class="section-label">Maintenance History</div>
-          ${itemsHtml}
-        </div>
-      `;
     }
 
     function renderRecords() {
@@ -1076,33 +1195,24 @@
 
         const bodyRows = filtered
           .map((item) => {
-            const tagsHtml = (item.tags || [])
-              .map((t) => `<span class="badge ${escapeHtml(String(t).toLowerCase())}">${escapeHtml(t)}</span>`)
-              .join(" ");
-            const fields = item.fields || {};
-            const driveHref = sanitizeUrl(fields["Drive Link"]);
-            const details = Object.entries(fields)
-              .filter(([k, v]) => k !== "maintenance" && k !== "Drive Link" && String(v || "").trim() !== "")
-              .map(([k, v]) => `<strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}`)
-              .join("<br />");
-            const maint = Array.isArray(fields.maintenance)
-              ? fields.maintenance
-                  .map((m) => `<strong>${escapeHtml(m.date || "—")}:</strong> ${escapeHtml(m.summary || "")}`)
-                  .join("<br />")
-              : "";
-
+            const product = getProductText(item);
             return `
               <tr>
                 <td><strong>${escapeHtml(item.customer_name)}</strong></td>
-                <td>${escapeHtml(item.address || "")}</td>
-                <td><div class="tags" style="justify-content:flex-start">${tagsHtml}</div></td>
-                <td>${details || "—"}</td>
-                <td>${maint || "—"}</td>
+                <td>${escapeHtml(item.address || "—")}</td>
+                <td>${escapeHtml(product || "—")}</td>
+                <td><div class="tags">${renderTagsHtml(item.tags)}</div></td>
                 <td>
                   <div class="card-actions" style="padding:0">
-                    ${driveHref ? `<a class="btn-link" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer">📎 Drive</a>` : ""}
-                    <button type="button" data-edit="${escapeHtml(item.id)}">Edit</button>
-                    <button type="button" class="danger" data-delete="${escapeHtml(item.id)}">Delete</button>
+                    <button type="button" class="icon-only-btn" data-view="${escapeHtml(item.id)}" title="View Record">
+                      <span class="btn-icon">👁</span><span class="btn-label">View</span>
+                    </button>
+                    <button type="button" class="icon-only-btn" data-edit="${escapeHtml(item.id)}" title="Edit Record">
+                      <span class="btn-icon">✎</span><span class="btn-label">Edit</span>
+                    </button>
+                    <button type="button" class="danger icon-only-btn" data-delete="${escapeHtml(item.id)}" title="Delete Record">
+                      <span class="btn-icon">🗑</span><span class="btn-label">Delete</span>
+                    </button>
                   </div>
                 </td>
               </tr>
@@ -1116,9 +1226,8 @@
               <tr>
                 <th>Name</th>
                 <th>Address</th>
+                <th>Product</th>
                 <th>Tags</th>
-                <th>Service Details</th>
-                <th>Maintenance</th>
                 <th>Actions</th>
               </tr>
             </thead>
@@ -1131,33 +1240,102 @@
 
         el.cardsContainer.innerHTML = filtered
           .map((item) => {
-            const tagsHtml = (item.tags || [])
-              .map((t) => `<span class="badge ${escapeHtml(String(t).toLowerCase())}">${escapeHtml(t)}</span>`)
-              .join("");
-            const driveHref = sanitizeUrl(item.fields?.["Drive Link"]);
-
+            const product = getProductText(item);
             return `
               <article class="card">
                 <div class="card-top">
                   <div>
                     <div class="card-title">${escapeHtml(item.customer_name)}</div>
-                    ${item.address ? `<div class="card-address">${escapeHtml(item.address)}</div>` : ""}
+                    <div class="card-address">${escapeHtml(item.address || "No address")}</div>
                   </div>
-                  <div class="tags">${tagsHtml}</div>
                 </div>
-                ${renderDetailsHtml(item.fields)}
-                ${renderMaintenanceHtml(item.fields)}
-                ${item.notes ? `<div class="notes">${escapeHtml(item.notes)}</div>` : ""}
+                <div class="card-product"><span>Product:</span><strong>${escapeHtml(product || "—")}</strong></div>
+                <div class="tags">${renderTagsHtml(item.tags)}</div>
                 <div class="card-actions">
-                  ${driveHref ? `<a class="btn-link" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer">📎 Open Drive</a>` : ""}
-                  <button type="button" data-edit="${escapeHtml(item.id)}">Edit</button>
-                  <button type="button" class="danger" data-delete="${escapeHtml(item.id)}">Delete</button>
+                  <button type="button" class="icon-only-btn" data-view="${escapeHtml(item.id)}" title="View Record">
+                    <span class="btn-icon">👁</span><span class="btn-label">View</span>
+                  </button>
+                  <button type="button" class="icon-only-btn" data-edit="${escapeHtml(item.id)}" title="Edit Record">
+                    <span class="btn-icon">✎</span><span class="btn-label">Edit</span>
+                  </button>
+                  <button type="button" class="danger icon-only-btn" data-delete="${escapeHtml(item.id)}" title="Delete Record">
+                    <span class="btn-icon">🗑</span><span class="btn-label">Delete</span>
+                  </button>
                 </div>
               </article>
             `;
           })
           .join("");
       }
+    }
+
+    /* Full Record View Modal */
+    function openViewModal(item) {
+      state.viewingId = item.id;
+      const fields = item.fields || {};
+      const driveHref = sanitizeUrl(fields["Drive Link"]);
+
+      const kvEntries = Object.entries(fields).filter(
+        ([k, v]) => k !== "maintenance" && k !== "Drive Link" && String(v || "").trim() !== ""
+      );
+
+      const kvHtml = kvEntries.length
+        ? `<div class="kv-list">${kvEntries
+            .map(
+              ([k, v]) => `
+                <div class="kv-row">
+                  <span class="kv-key">${escapeHtml(k)}</span>
+                  <span class="kv-val">${escapeHtml(v)}</span>
+                </div>
+              `
+            )
+            .join("")}</div>`
+        : "";
+
+      const maintList = Array.isArray(fields.maintenance) ? fields.maintenance : [];
+      const maintHtml = maintList.length
+        ? `<div class="maint-box">
+            <div class="section-label">Maintenance History</div>
+            ${maintList
+              .map(
+                (m) => `
+                  <div class="maint-item">
+                    <span class="maint-date">${escapeHtml(m.date || "—")}</span>
+                    <span>${escapeHtml(m.summary || "")}</span>
+                  </div>
+                `
+              )
+              .join("")}
+          </div>`
+        : "";
+
+      const notesHtml = item.notes
+        ? `<div class="section-label">Notes</div><div class="notes">${escapeHtml(item.notes)}</div>`
+        : "";
+
+      const driveHtml = driveHref
+        ? `<div style="margin-bottom: 0.75rem;">
+            <a class="btn-link" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer">
+              📎 Open Google Drive Folder / File
+            </a>
+          </div>`
+        : "";
+
+      el.viewDialogBody.innerHTML = `
+        <div class="detail-header">
+          <div>
+            <h2 style="font-size: 1.25rem;">${escapeHtml(item.customer_name)}</h2>
+            ${item.address ? `<div class="card-address">${escapeHtml(item.address)}</div>` : ""}
+          </div>
+          <div class="tags">${renderTagsHtml(item.tags)}</div>
+        </div>
+        ${kvHtml}
+        ${driveHtml}
+        ${maintHtml}
+        ${notesHtml}
+      `;
+
+      el.viewDialog.showModal();
     }
 
     /* Supabase Operations */
@@ -1195,7 +1373,7 @@
       el.dialogTitle.textContent = item ? "Edit Record" : "New Record";
       el.customerName.value = item?.customer_name || "";
       el.address.value = item?.address || "";
-      el.fieldServiceSummary.value = fields["Service / System"] || fields["Alarm Panel"] || "";
+      el.fieldServiceSummary.value = getProductText(item);
       el.fieldKeyCode.value = fields["Key / Lock Code"] || "";
       el.fieldDriveLink.value = fields["Drive Link"] || "";
       el.notes.value = item?.notes || "";
@@ -1321,9 +1499,17 @@
     el.recordForm.addEventListener("submit", saveRecord);
     el.exportJsonBtn.addEventListener("click", exportJson);
 
+    el.closeViewDialogBtn.addEventListener("click", () => el.viewDialog.close());
+    el.viewEditBtn.addEventListener("click", () => {
+      const found = state.items.find((x) => String(x.id) === String(state.viewingId));
+      el.viewDialog.close();
+      if (found) openModal(found);
+    });
+
     el.viewToggleBtn.addEventListener("click", () => {
       state.tableView = !state.tableView;
-      el.viewToggleBtn.textContent = state.tableView ? "Card View" : "Table View";
+      el.viewToggleIcon.textContent = state.tableView ? "▦" : "☰";
+      el.viewToggleLabel.textContent = state.tableView ? "Card View" : "Table View";
       renderRecords();
     });
 
@@ -1348,9 +1534,14 @@
     });
 
     function handleRecordAction(e) {
+      const viewId = e.target.closest("[data-view]")?.dataset.view;
       const editId = e.target.closest("[data-edit]")?.dataset.edit;
       const delId = e.target.closest("[data-delete]")?.dataset.delete;
-      if (editId) {
+
+      if (viewId) {
+        const found = state.items.find((x) => String(x.id) === String(viewId));
+        if (found) openViewModal(found);
+      } else if (editId) {
         const found = state.items.find((x) => String(x.id) === String(editId));
         if (found) openModal(found);
       } else if (delId) {
