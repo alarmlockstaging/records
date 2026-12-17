@@ -128,8 +128,9 @@
       font-weight: 400;
     }
 
-    /* Inputs & Buttons */
+    /* Inputs, Buttons & Link Buttons */
     button,
+    a.btn-link,
     input,
     select,
     textarea {
@@ -150,16 +151,19 @@
       box-shadow: 0 0 0 3px var(--accent-soft);
     }
 
-    button {
+    button,
+    a.btn-link {
       cursor: pointer;
       font-weight: 600;
+      text-decoration: none;
       display: inline-flex;
       align-items: center;
       justify-content: center;
       gap: 0.4rem;
     }
 
-    button:hover {
+    button:hover,
+    a.btn-link:hover {
       background: var(--surface-2);
     }
 
@@ -174,7 +178,8 @@
       border-color: var(--accent-hover);
     }
 
-    button.ghost {
+    button.ghost,
+    a.btn-link.ghost {
       background: transparent;
       border-color: var(--border);
     }
@@ -259,6 +264,21 @@
       font-size: 0.82rem;
       font-weight: 600;
       color: var(--muted);
+    }
+
+    .field-hint {
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .field-hint a {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 600;
+    }
+
+    .field-hint a:hover {
+      text-decoration: underline;
     }
 
     .auth-status {
@@ -623,7 +643,7 @@
     <div class="auth-card">
       <div class="logo-wrap">
         <img
-          src="alarmlock-logo-white_2.png"
+          src="logo.jpg"
           alt="AlarmLock Total Security"
           class="logo-img"
           onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
@@ -655,7 +675,7 @@
       <div class="brand">
         <div class="logo-wrap">
           <img
-            src="alarmlock-logo-white_2.png"
+            src="logo.jpg"
             alt="AlarmLock Total Security"
             class="logo-img"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='inline-block';"
@@ -667,6 +687,15 @@
 
       <div class="header-actions">
         <button type="button" class="primary" id="newRecordBtn">+ New Record</button>
+        <a
+          id="masterDriveBtn"
+          class="btn-link ghost"
+          href="https://drive.google.com/drive/folders/1ZW--xdDh2LsuZFXZEJ06xPccqxzi3j5J?usp=drive_link"
+          target="_blank"
+          rel="noopener noreferrer"
+        >
+          📁 Drive Folder
+        </a>
         <button type="button" id="viewToggleBtn">Table View</button>
         <button type="button" id="exportJsonBtn">Export JSON</button>
         <button type="button" class="ghost" data-theme-toggle>☀️ Light Mode</button>
@@ -747,6 +776,24 @@
         </div>
       </div>
 
+      <div class="field">
+        <label for="fieldDriveLink">Google Drive Photos / Attachments Link</label>
+        <input
+          id="fieldDriveLink"
+          type="url"
+          placeholder="Paste subfolder or file link from Google Drive (optional)"
+        />
+        <span class="field-hint">
+          Upload photos/PDFs inside your
+          <a
+            href="https://drive.google.com/drive/folders/1ZW--xdDh2LsuZFXZEJ06xPccqxzi3j5J?usp=drive_link"
+            target="_blank"
+            rel="noopener noreferrer"
+          >Alarmlock Drive Folder</a>
+          and paste the link here.
+        </span>
+      </div>
+
       <!-- Maintenance History Log -->
       <div class="maint-editor">
         <div class="maint-editor-head">
@@ -775,7 +822,8 @@
 
     const SUPABASE_URL = "https://hvkhzqctzkwndkwztyzz.supabase.co";
     const SUPABASE_ANON_KEY = "sb_publishable_gAZhBKq_qS-uyeY2D5MQIA_hHCUvGtW";
-    const CACHE_KEY = "alarmlock_records_kb_items_v2";
+    const MASTER_DRIVE_URL = "https://drive.google.com/drive/folders/1ZW--xdDh2LsuZFXZEJ06xPccqxzi3j5J?usp=drive_link";
+    const CACHE_KEY = "alarmlock_records_kb_items_v3";
     const THEME_KEY = "alarmlock_theme";
 
     const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
@@ -799,6 +847,7 @@
       connectionStatus: document.getElementById("connectionStatus"),
       statusMessage: document.getElementById("statusMessage"),
       newRecordBtn: document.getElementById("newRecordBtn"),
+      masterDriveBtn: document.getElementById("masterDriveBtn"),
       viewToggleBtn: document.getElementById("viewToggleBtn"),
       exportJsonBtn: document.getElementById("exportJsonBtn"),
       signOutBtn: document.getElementById("signOutBtn"),
@@ -815,10 +864,13 @@
       address: document.getElementById("address"),
       fieldServiceSummary: document.getElementById("fieldServiceSummary"),
       fieldKeyCode: document.getElementById("fieldKeyCode"),
+      fieldDriveLink: document.getElementById("fieldDriveLink"),
       addMaintBtn: document.getElementById("addMaintBtn"),
       maintRowsContainer: document.getElementById("maintRowsContainer"),
       notes: document.getElementById("notes"),
     };
+
+    el.masterDriveBtn.href = MASTER_DRIVE_URL;
 
     /* Theme Handling */
     function applyTheme(theme) {
@@ -852,6 +904,17 @@
         .replaceAll(">", "&gt;")
         .replaceAll('"', "&quot;")
         .replaceAll("'", "&#39;");
+    }
+
+    function sanitizeUrl(url = "") {
+      const trimmed = String(url || "").trim();
+      if (!trimmed) return "";
+      try {
+        const parsed = new URL(trimmed);
+        return parsed.protocol === "https:" || parsed.protocol === "http:" ? parsed.href : "";
+      } catch {
+        return "";
+      }
     }
 
     function readCache() {
@@ -907,7 +970,6 @@
           entries.push({ date, summary });
         }
       });
-      // Sort newest first
       entries.sort((a, b) => (b.date || "").localeCompare(a.date || ""));
       return entries;
     }
@@ -959,7 +1021,7 @@
 
     /* Rendering */
     function renderDetailsHtml(fields = {}) {
-      const skip = new Set(["maintenance"]);
+      const skip = new Set(["maintenance", "Drive Link"]);
       const entries = Object.entries(fields || {}).filter(
         ([k, v]) => !skip.has(k) && String(v || "").trim() !== ""
       );
@@ -1018,8 +1080,9 @@
               .map((t) => `<span class="badge ${escapeHtml(String(t).toLowerCase())}">${escapeHtml(t)}</span>`)
               .join(" ");
             const fields = item.fields || {};
+            const driveHref = sanitizeUrl(fields["Drive Link"]);
             const details = Object.entries(fields)
-              .filter(([k, v]) => k !== "maintenance" && String(v || "").trim() !== "")
+              .filter(([k, v]) => k !== "maintenance" && k !== "Drive Link" && String(v || "").trim() !== "")
               .map(([k, v]) => `<strong>${escapeHtml(k)}:</strong> ${escapeHtml(v)}`)
               .join("<br />");
             const maint = Array.isArray(fields.maintenance)
@@ -1037,6 +1100,7 @@
                 <td>${maint || "—"}</td>
                 <td>
                   <div class="card-actions" style="padding:0">
+                    ${driveHref ? `<a class="btn-link" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer">📎 Drive</a>` : ""}
                     <button type="button" data-edit="${escapeHtml(item.id)}">Edit</button>
                     <button type="button" class="danger" data-delete="${escapeHtml(item.id)}">Delete</button>
                   </div>
@@ -1070,6 +1134,7 @@
             const tagsHtml = (item.tags || [])
               .map((t) => `<span class="badge ${escapeHtml(String(t).toLowerCase())}">${escapeHtml(t)}</span>`)
               .join("");
+            const driveHref = sanitizeUrl(item.fields?.["Drive Link"]);
 
             return `
               <article class="card">
@@ -1084,6 +1149,7 @@
                 ${renderMaintenanceHtml(item.fields)}
                 ${item.notes ? `<div class="notes">${escapeHtml(item.notes)}</div>` : ""}
                 <div class="card-actions">
+                  ${driveHref ? `<a class="btn-link" href="${escapeHtml(driveHref)}" target="_blank" rel="noopener noreferrer">📎 Open Drive</a>` : ""}
                   <button type="button" data-edit="${escapeHtml(item.id)}">Edit</button>
                   <button type="button" class="danger" data-delete="${escapeHtml(item.id)}">Delete</button>
                 </div>
@@ -1131,6 +1197,7 @@
       el.address.value = item?.address || "";
       el.fieldServiceSummary.value = fields["Service / System"] || fields["Alarm Panel"] || "";
       el.fieldKeyCode.value = fields["Key / Lock Code"] || "";
+      el.fieldDriveLink.value = fields["Drive Link"] || "";
       el.notes.value = item?.notes || "";
 
       document.querySelectorAll('input[name="serviceTag"]').forEach((cb) => {
@@ -1159,6 +1226,10 @@
       }
       if (el.fieldKeyCode.value.trim()) {
         fields["Key / Lock Code"] = el.fieldKeyCode.value.trim();
+      }
+      const cleanDriveLink = sanitizeUrl(el.fieldDriveLink.value);
+      if (cleanDriveLink) {
+        fields["Drive Link"] = cleanDriveLink;
       }
       const maintenance = getMaintenanceFromForm();
       if (maintenance.length) {
