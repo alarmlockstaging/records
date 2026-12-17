@@ -755,7 +755,7 @@
       </div>
 
       <div class="field">
-        <label>Service Tags</label>
+        <label>Service Tags * <span style="font-weight: 400; font-size: 0.78rem;">(Select at least 1)</span></label>
         <div class="tag-checkboxes">
           <label class="tag-check"><input type="checkbox" name="serviceTag" value="keys" /> Keys</label>
           <label class="tag-check"><input type="checkbox" name="serviceTag" value="alarms" /> Alarms</label>
@@ -1220,6 +1220,11 @@
         (cb) => cb.value
       );
 
+      if (tags.length === 0) {
+        alert("Please select at least 1 service tag (Keys, Alarms, CCTVs, Gates, or Cars).");
+        return;
+      }
+
       const fields = {};
       if (el.fieldServiceSummary.value.trim()) {
         fields["Service / System"] = el.fieldServiceSummary.value.trim();
@@ -1264,7 +1269,11 @@
     }
 
     async function deleteRecord(id) {
-      if (!confirm("Delete this record permanently?")) return;
+      const item = state.items.find((x) => String(x.id) === String(id));
+      const label = item?.customer_name ? `"${item.customer_name}"` : "this record";
+
+      if (!confirm(`Are you sure you want to delete ${label}?`)) return;
+
       setStatus("Deleting…");
       const { error } = await supabase.from("kb_items").delete().eq("id", id);
       if (error) {
