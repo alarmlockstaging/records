@@ -61,8 +61,30 @@
       border: 1px solid #cbd5e1;
       border-radius: 8px;
       font-size: 0.95rem;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
       background: #ffffff;
+    }
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 14px;
+      align-items: center;
+    }
+    .pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      background: #ffffff;
+      border: 1px solid #cbd5e1;
+      color: #475569;
+      cursor: pointer;
+      font-weight: 600;
+    }
+    .pill.active {
+      background: #0284c7;
+      color: #ffffff;
+      border-color: #0284c7;
     }
     .card {
       background: #ffffff;
@@ -71,10 +93,32 @@
       padding: 14px;
       margin-bottom: 10px;
     }
+    .card-header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+      margin-bottom: 4px;
+    }
     .card h3 {
-      margin: 0 0 4px 0;
+      margin: 0;
       font-size: 1.05rem;
     }
+    .tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .tag {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 3px 8px;
+      border-radius: 999px;
+    }
+    .tag.key { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+    .tag.alarm { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+    .tag.cctv { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
     .muted {
       color: #475569;
       font-size: 0.88rem;
@@ -87,6 +131,20 @@
       border-radius: 6px;
       font-size: 0.9rem;
       margin: 8px 0;
+    }
+    .key-box {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      margin: 8px 0;
+    }
+    .key-box div {
+      margin-bottom: 4px;
+    }
+    .key-box div:last-child {
+      margin-bottom: 0;
     }
     .card-actions {
       display: flex;
@@ -106,9 +164,11 @@
     .modal {
       background: #ffffff;
       width: 100%;
-      max-width: 480px;
+      max-width: 520px;
       border-radius: 12px;
       padding: 18px;
+      max-height: 92vh;
+      overflow-y: auto;
     }
     .modal h2 {
       margin: 0 0 12px 0;
@@ -130,6 +190,42 @@
       border-radius: 6px;
       font-family: inherit;
       font-size: 0.9rem;
+    }
+    .key-section {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      border-radius: 8px;
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+    .key-section-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: #92400e;
+      margin-bottom: 8px;
+    }
+    .tag-checkboxes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 6px 0;
+    }
+    .tag-checkboxes label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 600;
+      font-size: 0.85rem;
+      margin: 0;
+      cursor: pointer;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      padding: 6px 10px;
+      border-radius: 8px;
+    }
+    .tag-checkboxes input[type="checkbox"] {
+      width: auto;
+      margin: 0;
     }
     .modal-footer {
       display: flex;
@@ -155,9 +251,16 @@
       id="search"
       class="search-bar"
       type="search"
-      placeholder="Search by name, address, or products installed..."
+      placeholder="Search by name, address, products installed, key code, master key, or tag..."
       oninput="render()"
     />
+
+    <div class="filter-bar">
+      <button type="button" class="pill active" data-filter="All" onclick="setFilter('All')">All</button>
+      <button type="button" class="pill" data-filter="Key Customer" onclick="setFilter('Key Customer')">Key Customer</button>
+      <button type="button" class="pill" data-filter="Alarm Customer" onclick="setFilter('Alarm Customer')">Alarm Customer</button>
+      <button type="button" class="pill" data-filter="CCTV Customer" onclick="setFilter('CCTV Customer')">CCTV Customer</button>
+    </div>
 
     <div id="list"></div>
   </div>
@@ -172,6 +275,31 @@
           <input id="fName" required placeholder="Customer or contact name" />
         </div>
         <div class="field">
+          <label>Customer Tags (select one or more)</label>
+          <div class="tag-checkboxes">
+            <label><input type="checkbox" name="fTags" value="Key Customer" onchange="toggleKeyFields()" /> Key Customer</label>
+            <label><input type="checkbox" name="fTags" value="Alarm Customer" /> Alarm Customer</label>
+            <label><input type="checkbox" name="fTags" value="CCTV Customer" /> CCTV Customer</label>
+          </div>
+        </div>
+
+        <div class="key-section" id="keySection">
+          <div class="key-section-title">Key Customer Details</div>
+          <div class="field">
+            <label>Key Code / Cut / Bitting Code</label>
+            <input id="fKeyCode" placeholder="e.g. Key cut code, bitting, or keyway number" />
+          </div>
+          <div class="field">
+            <label>Master Key / System Reference</label>
+            <input id="fMasterKey" placeholder="e.g. Master key code, group, or restricted system" />
+          </div>
+          <div class="field">
+            <label>Key Details (doors, rooms, cylinders, issued/spare count)</label>
+            <textarea id="fKeyDetails" rows="2" placeholder="e.g. Front door, roller door, 2 spares, cylinder type"></textarea>
+          </div>
+        </div>
+
+        <div class="field">
           <label>Phone / Email</label>
           <input id="fContact" placeholder="Phone number or email" />
         </div>
@@ -181,7 +309,7 @@
         </div>
         <div class="field">
           <label>Products Installed</label>
-          <textarea id="fProducts" rows="2" placeholder="e.g. DSC Neo HS2016, smart lock, keys"></textarea>
+          <textarea id="fProducts" rows="2" placeholder="e.g. DSC Neo HS2016, smart lock, keys, CCTV cameras"></textarea>
         </div>
         <div class="field">
           <label>Notes</label>
@@ -196,7 +324,8 @@
   </div>
 
   <script>
-    const KEY = "alarmlock_kb_simple_v1";
+    const KEY = "alarmlock_kb_simple_v3";
+    let activeFilter = "All";
 
     const defaults = [
       {
@@ -205,6 +334,10 @@
         contact: "027 72978247",
         address: "93 Ray Small Dr, Papakura",
         products: "DSC PowerSeries Neo HS2016, Garage Zone Sensor",
+        tags: ["Alarm Customer"],
+        keyCode: "",
+        masterKey: "",
+        keyDetails: "",
         notes: "Check garage zone fault before arming."
       },
       {
@@ -213,6 +346,10 @@
         contact: "alarmlock.co.nz",
         address: "East Tamaki, Auckland",
         products: "Smart Locks, Cylinders, Exit Buttons, DSC / Paradox / Arrowhead",
+        tags: ["Key Customer", "Alarm Customer"],
+        keyCode: "MK-ET01",
+        masterKey: "Master Group A",
+        keyDetails: "Workshop & office cylinders, commercial deadlocks, restricted keyway",
         notes: ""
       }
     ];
@@ -238,16 +375,43 @@
         .replace(/"/g, "&quot;");
     }
 
+    function tagClass(tag) {
+      if (tag === "Key Customer") return "key";
+      if (tag === "Alarm Customer") return "alarm";
+      if (tag === "CCTV Customer") return "cctv";
+      return "";
+    }
+
+    function toggleKeyFields() {
+      // Always keep key fields accessible in the form so they can be filled anytime
+      document.getElementById("keySection").style.display = "block";
+    }
+
+    function setFilter(filter) {
+      activeFilter = filter;
+      document.querySelectorAll(".pill").forEach(btn => {
+        btn.classList.toggle("active", btn.dataset.filter === filter);
+      });
+      render();
+    }
+
     function render() {
       const q = document.getElementById("search").value.trim().toLowerCase();
       const rows = getData().filter(r => {
+        const tags = Array.isArray(r.tags) ? r.tags : [];
+        const matchesTag = activeFilter === "All" || tags.includes(activeFilter);
+        if (!matchesTag) return false;
         if (!q) return true;
         return (
           (r.name || "").toLowerCase().includes(q) ||
           (r.address || "").toLowerCase().includes(q) ||
           (r.products || "").toLowerCase().includes(q) ||
           (r.contact || "").toLowerCase().includes(q) ||
-          (r.notes || "").toLowerCase().includes(q)
+          (r.keyCode || "").toLowerCase().includes(q) ||
+          (r.masterKey || "").toLowerCase().includes(q) ||
+          (r.keyDetails || "").toLowerCase().includes(q) ||
+          (r.notes || "").toLowerCase().includes(q) ||
+          tags.join(" ").toLowerCase().includes(q)
         );
       });
 
@@ -257,29 +421,54 @@
         return;
       }
 
-      list.innerHTML = rows.map(r => `
-        <div class="card">
-          <h3>${esc(r.name)}</h3>
-          <div class="muted">${esc(r.address || "No address")}${r.contact ? " • " + esc(r.contact) : ""}</div>
-          <div class="products"><strong>Products:</strong> ${esc(r.products || "—")}</div>
-          ${r.notes ? `<div class="muted">${esc(r.notes)}</div>` : ""}
-          <div class="card-actions">
-            <button onclick="openForm('${r.id}')">Edit</button>
-            <button class="danger" onclick="removeItem('${r.id}')">Delete</button>
+      list.innerHTML = rows.map(r => {
+        const tags = Array.isArray(r.tags) ? r.tags : [];
+        const tagHtml = tags.map(t => `<span class="tag ${tagClass(t)}">${esc(t)}</span>`).join("");
+        const hasKeyInfo = r.keyCode || r.masterKey || r.keyDetails || tags.includes("Key Customer");
+        const keyHtml = hasKeyInfo ? `
+          <div class="key-box">
+            <div><strong>Key Code:</strong> ${esc(r.keyCode || "—")}</div>
+            <div><strong>Master Key:</strong> ${esc(r.masterKey || "—")}</div>
+            <div><strong>Key Details:</strong> ${esc(r.keyDetails || "—")}</div>
           </div>
-        </div>
-      `).join("");
+        ` : "";
+
+        return `
+          <div class="card">
+            <div class="card-header">
+              <h3>${esc(r.name)}</h3>
+              <div class="tags">${tagHtml}</div>
+            </div>
+            <div class="muted">${esc(r.address || "No address")}${r.contact ? " • " + esc(r.contact) : ""}</div>
+            ${keyHtml}
+            <div class="products"><strong>Products:</strong> ${esc(r.products || "—")}</div>
+            ${r.notes ? `<div class="muted">${esc(r.notes)}</div>` : ""}
+            <div class="card-actions">
+              <button onclick="openForm('${r.id}')">Edit</button>
+              <button class="danger" onclick="removeItem('${r.id}')">Delete</button>
+            </div>
+          </div>
+        `;
+      }).join("");
     }
 
     function openForm(id = "") {
       const item = id ? getData().find(r => r.id === id) : null;
+      const tags = item && Array.isArray(item.tags) ? item.tags : [];
       document.getElementById("modalTitle").textContent = item ? "Edit Record" : "Add Record";
       document.getElementById("editId").value = item ? item.id : "";
       document.getElementById("fName").value = item ? item.name : "";
+      document.getElementById("fKeyCode").value = item ? item.keyCode || "" : "";
+      document.getElementById("fMasterKey").value = item ? item.masterKey || "" : "";
+      document.getElementById("fKeyDetails").value = item ? item.keyDetails || "" : "";
       document.getElementById("fContact").value = item ? item.contact || "" : "";
       document.getElementById("fAddress").value = item ? item.address || "" : "";
       document.getElementById("fProducts").value = item ? item.products || "" : "";
       document.getElementById("fNotes").value = item ? item.notes || "" : "";
+      document.querySelectorAll('input[name="fTags"]').forEach(cb => {
+        cb.checked = tags.includes(cb.value);
+      });
+      toggleKeyFields();
       document.getElementById("modal").classList.add("open");
     }
 
@@ -291,12 +480,17 @@
       e.preventDefault();
       const rows = getData();
       const id = document.getElementById("editId").value;
+      const tags = Array.from(document.querySelectorAll('input[name="fTags"]:checked')).map(cb => cb.value);
       const item = {
         id: id || String(Date.now()),
         name: document.getElementById("fName").value.trim(),
+        keyCode: document.getElementById("fKeyCode").value.trim(),
+        masterKey: document.getElementById("fMasterKey").value.trim(),
+        keyDetails: document.getElementById("fKeyDetails").value.trim(),
         contact: document.getElementById("fContact").value.trim(),
         address: document.getElementById("fAddress").value.trim(),
         products: document.getElementById("fProducts").value.trim(),
+        tags,
         notes: document.getElementById("fNotes").value.trim()
       };
       const i = rows.findIndex(r => r.id === item.id);
@@ -315,6 +509,10 @@
     function exportExcel() {
       const ws = XLSX.utils.json_to_sheet(getData().map(r => ({
         Name: r.name,
+        Tags: (Array.isArray(r.tags) ? r.tags : []).join(", "),
+        KeyCode: r.keyCode || "",
+        MasterKey: r.masterKey || "",
+        KeyDetails: r.keyDetails || "",
         Contact: r.contact || "",
         Address: r.address || "",
         Products: r.products || "",
@@ -337,13 +535,24 @@
           const name = String(row["*ContactName"] || row.ContactName || row.Name || row.Customer || "").trim();
           const address = String(row.Address || row.POAddressLine1 || row.SAAddressLine1 || "").trim();
           const products = String(row.Products || row.ProductsInstalled || row["Products Installed"] || "").trim();
-          if (!name && !address && !products) return;
+          const keyCode = String(row.KeyCode || row["Key Code"] || row.KeyCut || "").trim();
+          const masterKey = String(row.MasterKey || row["Master Key"] || "").trim();
+          const keyDetails = String(row.KeyDetails || row["Key Details"] || "").trim();
+          if (!name && !address && !products && !keyCode && !masterKey && !keyDetails) return;
+          const tagsRaw = String(row.Tags || row.Tag || "").trim();
+          const tags = tagsRaw
+            ? tagsRaw.split(",").map(s => s.trim()).filter(Boolean)
+            : [];
           current.unshift({
             id: "imp-" + Date.now() + "-" + idx,
             name: name || "Unnamed",
+            keyCode,
+            masterKey,
+            keyDetails,
             contact: String(row.Contact || row.EmailAddress || row.Email || row.Phone || "").trim(),
             address,
             products,
+            tags,
             notes: String(row.Notes || "").trim()
           });
         });
